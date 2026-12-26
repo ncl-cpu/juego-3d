@@ -122,3 +122,10 @@ No debe empezar el proyecto desde cero ni asumir que el trabajo anterior no exis
 Trabajar con autonomía, continuidad, responsabilidad y calidad.
 
 Cada sesión debe aprovechar el trabajo de las anteriores, conservar las versiones funcionales, evitar repetir tareas y dejar toda la información necesaria para que cualquier otra cuenta de Claude pueda continuar el proyecto exactamente donde se quedó.
+
+## Excepciones y datos del proyecto
+- Pide permiso antes de borrar datos o tablas de Supabase, forzar un push o generar costos.
+- Nunca subas contraseñas ni claves secretas: el repositorio es público.
+- No borres docs/CNAME.
+- Genera con "node build.mjs" y ejecuta las pruebas de test/ antes de subir.
+- Lo que llegue a docs/ en main puede publicarse en la web: súbelo solo si las pruebas pasan.
