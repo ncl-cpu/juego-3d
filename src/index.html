@@ -91,7 +91,7 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 #botones{position:absolute;right:8px;top:8px;display:flex;gap:6px;pointer-events:auto}#botones button{padding:5px 12px;background:#0009}
 #stats{position:absolute;left:12px;bottom:4px;font-size:11px}
 #tactil{position:fixed;inset:0;pointer-events:none;z-index:3}
-#tactil{--g:clamp(64px,19vh,96px)}
+#tactil{--g:clamp(64px,19vh,96px);--si:env(safe-area-inset-left,0px);--sd:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
 .tb{position:absolute;pointer-events:auto;touch-action:none;width:var(--g);height:var(--g);background:none;border:0;border-radius:0;padding:0;box-shadow:none}
 .tb:active{transform:none;border:0}
 .tb svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 4px 3px #0009);transition:transform .07s}
@@ -112,10 +112,10 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 [data-k=mano] .ico{stroke:#ffc93c;stroke-width:6}
 [data-k=mano] text{font-size:28px;fill:#ffc93c}
 [data-k=mano].on .base{fill:#ffc93c}[data-k=mano].on .ico{stroke:#22060d}[data-k=mano].on text{fill:#22060d}
-[data-k=izq]{left:14px;bottom:18px}[data-k=der]{left:calc(28px + var(--g));bottom:18px}
-[data-k=gas]{right:14px;bottom:14px;height:calc(var(--g)*1.6)}
-[data-k=freno]{right:calc(28px + var(--g));bottom:14px}
-[data-k=mano]{right:calc(34px + var(--g));bottom:calc(26px + var(--g));width:calc(var(--g)*.82);height:calc(var(--g)*.82)}
+[data-k=izq]{left:calc(14px + var(--si));bottom:calc(18px + var(--sb))}[data-k=der]{left:calc(28px + var(--g) + var(--si));bottom:calc(18px + var(--sb))}
+[data-k=gas]{right:calc(14px + var(--sd));bottom:calc(14px + var(--sb));height:calc(var(--g)*1.6)}
+[data-k=freno]{right:calc(28px + var(--g) + var(--sd));bottom:calc(14px + var(--sb))}
+[data-k=mano]{right:calc(34px + var(--g) + var(--sd));bottom:calc(26px + var(--g) + var(--sb));width:calc(var(--g)*.82);height:calc(var(--g)*.82)}
 @media (pointer:coarse){#velbox{right:50%;transform:translateX(50%);text-align:center;bottom:6px}#rpmbox{margin:auto}#vel{font-size:36px}#mapa{width:84px;height:84px}#msg{font-size:20px}}
 #girar{position:fixed;inset:0;background:#22060d;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:22px;flex-direction:column;gap:14px}
 @media (orientation:portrait) and (pointer:coarse){body:not(.escribiendo) #girar{display:flex}}

@@ -3,13 +3,13 @@
 Memoria del proyecto. Leer antes de trabajar y actualizar al terminar cada cambio.
 
 ## Estado actual
-Juego jugable y probado (v3). Se llama **CubaDrift 🇨🇺** (antes Furia R34).
+Juego jugable y probado (v4). Se llama **CubaDrift 🇨🇺** (antes Furia R34).
 Web: repositorio público, GitHub Pages activo, dominio `cubadrift.pntr.dev` en `docs/CNAME` (**no borrar**; no comprobado desde la sesión).
 Artifact (privado, sigue en v1): https://claude.ai/artifact/1tv8GSuyHYqwLASu4nwpj2
 
 ## Cómo generar y probar
 - `node build.mjs` crea `dist/index.html` (un solo archivo; requiere esbuild).
-- `node test/physics.mjs`, `node test/estres.mjs`, `node test/modos.mjs`, `node test/online.mjs`, `node test/browser.mjs` (requiere Playwright y Chrome; guarda en `capturas/`, carpeta que debe existir).
+- `node test/controles.mjs`, `node test/physics.mjs`, `node test/estres.mjs`, `node test/modos.mjs`, `node test/online.mjs`, `node test/browser.mjs` (requiere Playwright y Chrome; guarda en `capturas/`, carpeta que debe existir).
 - El artifact se quedó en v1 (allí no funciona el top online).
 
 ## Web (GitHub Pages)
@@ -35,8 +35,19 @@ Artifact (privado, sigue en v1): https://claude.ai/artifact/1tv8GSuyHYqwLASu4nwp
 - Calidad `baja` sin postproceso ni reflejo (para celulares lentos). FPS en celular real sin medir.
 - Las claves de `localStorage` (`r34.*`) y el proyecto de Supabase (`furia-r34`) conservan el nombre antiguo para no perder datos.
 
+## v4 (2026-12-26): menú, controles, carro y sonido
+Pedido a partir de un video de rallyvendetta.com: parecido en estilo, con botones distintos, y sonido más realista.
+- Menú con 3 botones: ¡A correr! (pistas y modos), Configuraciones (cuenta, calidad, sonido, pantalla, créditos) y Tops.
+- Botones táctiles propios (SVG en `src/index.html`): flechas, pedal con luces, freno octagonal y freno de mano.
+- Se puede deslizar el pulgar entre las dos flechas, y entre gas, freno y freno de mano. Respetan el notch de iPhone.
+- Cronómetro centrado, semáforo 3-2-1-¡YA!, señales de curva (`src/pace.js`).
+- Carro con vinilo cubano, focos, faldillas y llantas doradas; la carrocería se inclina. Público detrás del muro.
+- Motor sintetizado en `src/audio.js`: 6 cilindros, turbo, petardeo, ruedas según el suelo, viento. Sin archivos de audio.
+- Archivos nuevos: `src/pace.js`, `test/controles.mjs`. `CLAUDE.md` lo subió el dueño.
+- Errores resueltos: el dedo se quedaba "pegado" a la primera flecha; la segunda tanda de cambios estaba sin subir.
+
 ## Decisiones
-- Etiqueta de versión en el menú: v3.
+- Etiqueta de versión en el menú: v4.
 - Dos contrarrelojes (1 y 3 vueltas) y pantalla de Tiempos con los 5 mejores de cada una (`r34.tiempos` en el navegador). Solo se guardan carreras con todas las vueltas válidas.
 - El menú tiene un apartado de créditos (creador: maikkols, con enlace a Instagram).
 - Nombre del juego: CubaDrift 🇨🇺.
@@ -62,6 +73,8 @@ Pasan: acelerar, derrape, pausa, reanudar, reinicio tras volcar, cámaras, 4 cal
 No probado: FPS con GPU real, celular real, mando físico, audio escuchado, artifact abierto ya publicado.
 
 ## Pendiente
+- El dueño pidió (2026-12-26) seguir **solo con los controles**; no ampliar lo demás salvo que lo pida.
+- Último punto: v4 integrada. Siguiente: ajustar los controles según lo que diga al probarlos en su celular.
 - Rondas de pulido 3–30: detalle del R34, sonido, entorno, circuito.
 - LOD y más niveles de diferencia entre alta y ultra.
 
@@ -69,3 +82,4 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - 2026-12-25: archivo creado; versión estable 1; dos rondas de pulido.
 - 2026-12-26: v2 (pistas, clima y agua, estilo rally, sin zoom, cuentas y top online).
 - 2026-12-26: v3 (gráficos y nombre CubaDrift).
+- 2026-12-26: v4 (menú, controles, carro, sonido).

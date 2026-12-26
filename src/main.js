@@ -184,7 +184,7 @@ async function subir(modo,total){
 
 // ---- entrada ----
 const keys={}, pad={}, tc={};
-function clearKeys(){for(const k in keys)delete keys[k];for(const k in tc)delete tc[k];document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));}
+function clearKeys(){for(const k in keys)delete keys[k];for(const k in tc)delete tc[k];dedos.clear();document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));}
 addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'){if(e.code==='Escape'){e.target.blur();show('config');}return;}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
@@ -198,12 +198,18 @@ addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',clearKeys);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 function nextCam(){camMode=(camMode+1)%3;camSnap=true;message(['Cámara trasera','Cámara de capó','Cámara cinematográfica'][camMode],1);}
-document.querySelectorAll('.tb').forEach(b=>{
-  const k=b.dataset.k, on=v=>e=>{e.preventDefault();tc[k]=v;b.classList.toggle('on',v);};
-  b.addEventListener('pointerdown',e=>{b.setPointerCapture?.(e.pointerId);on(true)(e);});
-  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,on(false));
+// cada dedo recuerda qué botón pisa y puede deslizarse a otro del mismo lado
+const dedos=new Map(), lado=k=>k==='izq'||k==='der'?0:1, botones=[...document.querySelectorAll('.tb')];
+function pulsar(){for(const b of botones){const v=[...dedos.values()].includes(b.dataset.k);tc[b.dataset.k]=v;b.classList.toggle('on',v);}}
+for(const b of botones){
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);dedos.set(e.pointerId,b.dataset.k);pulsar();});
+  b.addEventListener('pointermove',e=>{
+    const antes=dedos.get(e.pointerId);if(!antes)return;
+    const k=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tb')?.dataset.k;
+    if(k&&k!==antes&&lado(k)===lado(antes)){dedos.set(e.pointerId,k);pulsar();}});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>{if(dedos.delete(e.pointerId))pulsar();});
   b.addEventListener('contextmenu',e=>e.preventDefault());
-});
+}
 function gamepad(){
   pad.t=pad.b=pad.s=0;pad.h=false;
   const g=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected);if(!g)return;
@@ -407,4 +413,4 @@ click('pantalla',()=>{const p=document.fullscreenElement?document.exitFullscreen
 if(!document.fullscreenEnabled)$('pantalla').hidden=true;
 loadTrack(trackId);setQuality(quality);pintaPistas();refreshMenu();placeCar(T.LENGTH-12);requestAnimationFrame(loop);
 // acceso para pruebas automáticas
-window.__juego={avanzar(sec,antes){for(let i=0;i<sec/DT&&state==='play';i++){antes?.();simulate();}},car,T,renderer,keys,elegirPista,start,pause,resume,toMenu,resetCar,nextCam,setQuality,get state(){return state;},get info(){return {state,mode,time,lap,nextCp,lapTimes,score,quality,camMode,fps,countdown,valid};}};
+window.__juego={avanzar(sec,antes){for(let i=0;i<sec/DT&&state==='play';i++){antes?.();simulate();}},car,T,renderer,keys,elegirPista,start,pause,resume,toMenu,resetCar,nextCam,setQuality,input,get state(){return state;},get info(){return {state,mode,time,lap,nextCp,lapTimes,score,quality,camMode,fps,countdown,valid};}};
