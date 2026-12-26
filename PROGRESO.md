@@ -15,6 +15,8 @@ Juego jugable y probado. Artifact (privado): https://claude.ai/artifact/1tv8GSuy
 - Para activarlo (lo hace el dueño): Settings → Pages → Deploy from a branch → `main` → `/docs`.
 
 ## Decisiones
+- Etiqueta de versión en el menú: v1.
+- Dos contrarrelojes (1 y 3 vueltas) y pantalla de Tiempos con los 5 mejores de cada una (`r34.tiempos` en el navegador). Solo se guardan carreras con todas las vueltas válidas.
 - El menú tiene un apartado de créditos (creador: maikkols, con enlace a Instagram).
 - Nombre del juego: Furia R34.
 - Sin acceso a npm: three.js r180 copiado desde GitHub en `vendor/`; **físicas propias en lugar de Rapier** y **esbuild en lugar de Vite**.
