@@ -10,6 +10,10 @@ Juego jugable y probado. Artifact (privado): https://claude.ai/artifact/1tv8GSuy
 - `node test/physics.mjs`, `node test/estres.mjs`, `node test/browser.mjs` (requiere Playwright y Chrome; guarda en `capturas/`, carpeta que debe existir).
 - Para actualizar el artifact: publicar `dist/index.html` en la misma URL.
 
+## Web (GitHub Pages)
+- `node build.mjs` copia el juego a `docs/index.html`.
+- Para activarlo (lo hace el dueño): Settings → Pages → Deploy from a branch → `main` → `/docs`.
+
 ## Decisiones
 - Sin acceso a npm: three.js r180 copiado desde GitHub en `vendor/`; **físicas propias en lugar de Rapier** y **esbuild en lugar de Vite**.
 - Suspensión por rayos, tracción trasera, paso fijo de 1/120 s con interpolación.
