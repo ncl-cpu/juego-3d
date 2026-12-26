@@ -57,8 +57,8 @@ export function makeCar(){
     add(box(.2,.11,.14,paint),s*.95,.36,.72);             // retrovisor
     add(box(.1,.12,1.75,paint),s*.86,-.31,0);             // faldón
     // faro delantero rasgado
-    const h=add(box(.42,.1,.1,head),s*.52,.055,2.27);h.rotation.z=s*.09;h.rotation.y=s*.16;
-    add(box(.14,.06,.1,amber),s*.76,.075,2.21).rotation.y=s*.45;
+    const h=add(box(.4,.085,.07,head),s*.5,.055,2.285);h.rotation.z=s*.09;h.rotation.y=s*.16;
+    add(box(.11,.05,.06,amber),s*.74,.065,2.25).rotation.y=s*.45;
     // cuatro pilotos redondos
     for(const [x,r] of [[.62,.115],[.34,.09]]){
       const ring=new THREE.Mesh(new THREE.CylinderGeometry(r+.02,r+.02,.04,20),black);ring.rotation.x=Math.PI/2;add(ring,s*x,.17,-2.27);

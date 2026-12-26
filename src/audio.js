@@ -1,5 +1,5 @@
 export function makeAudio(){
-  let ac,eng,eng2,lp,eg,sq,sg,wg,master,on=true;
+  let ac,eng,eng2,lp,eg,sg,wg,master,on=true,lastGear=1,cut=0;
   function init(){
     if(ac){ac.resume();return;}
     try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch{return;}
@@ -11,14 +11,14 @@ export function makeAudio(){
     const src=()=>{const s=ac.createBufferSource();s.buffer=buf;s.loop=true;s.start();return s;};
     const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=6;sg=ac.createGain();sg.gain.value=0;src().connect(bp).connect(sg).connect(master);
     const wl=ac.createBiquadFilter();wl.type='lowpass';wl.frequency.value=500;wg=ac.createGain();wg.gain.value=0;src().connect(wl).connect(wg).connect(master);
-    sq={bp};
   }
   const set=(p,v,t=.04)=>p.setTargetAtTime(v,ac.currentTime,t);
   return {
     init,
     get enabled(){return on;},
     toggle(){on=!on;if(ac)master.gain.value=on?.6:0;return on;},
-    update(rpm,load,slide,speed,braking){if(!ac)return;
+    update(rpm,load,slide,speed,braking,gear){if(!ac)return;
+      if(gear!==lastGear){lastGear=gear;cut=8;} if(cut>0){cut--;load=0;}
       const f=rpm/60*3; // 6 cilindros: 3 explosiones por vuelta
       set(eng.frequency,f);set(eng2.frequency,f/2);set(lp.frequency,500+rpm*.25+load*900);set(eg.gain,.09+load*.11);
       set(sg.gain,Math.min(.25,slide*.03)+(braking&&speed>8?.05:0));set(wg.gain,Math.min(.35,speed*.004));},

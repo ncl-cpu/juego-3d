@@ -38,6 +38,11 @@ ok('récord persiste',!!rec&&await J(()=>localStorage.getItem('r34.mejorVuelta')
 await p.click('#libre');await p.click('#bpausa');await p.click('#salir');ok('vuelve al menú',(await info()).state==='menu');
 // mando simulado
 await J(()=>{const bt=Array.from({length:17},()=>({value:0}));bt[7].value=1;navigator.getGamepads=()=>[{connected:true,buttons:bt,axes:[0,0]}];__juego.start('libre');});await wait(3000);ok('mando acelera',await J(()=>__juego.car.speed>2));
+// mando: pausa y navegación del menú de pausa
+const press=async i=>{await J(`window.__bt[${i}].value=1`);await wait(500);await J(`window.__bt[${i}].value=0`);await wait(500);};
+await J(()=>{window.__bt=Array.from({length:17},()=>({value:0}));navigator.getGamepads=()=>[{connected:true,buttons:window.__bt,axes:[0,0]}];__juego.start('libre');});await wait(800);
+await press(9);ok('mando pausa',(await info()).state==='pause');await press(13);await press(0);ok('mando reanuda',(await info()).state==='play');
+await press(9);for(let i=0;i<4;i++)await press(13);await press(0);ok('mando vuelve al menú',(await info()).state==='menu');
 // celular
 const m=await open({...devices['iPhone 13 landscape']});await m.screenshot({path:`${out}/12-movil-menu.png`});await m.tap('#libre');
 const cdp=await m.context().newCDPSession(m);const box=await m.locator('[data-k=gas]').boundingBox();

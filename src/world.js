@@ -20,6 +20,8 @@ export function makeWorld(scene){
   scene.background=new THREE.Color(0x9fd0ff);scene.fog=new THREE.Fog(0xbfdcf5,160,650);
   const hemi=new THREE.HemisphereLight(0xdcecff,0x4a5a38,1.5);scene.add(hemi);
   const sun=new THREE.DirectionalLight(0xfff0d8,2.2);sun.position.set(30,50,20);scene.add(sun,sun.target);
+  const cloudGeo=new THREE.SphereGeometry(1,8,6),clouds=new THREE.InstancedMesh(cloudGeo,new THREE.MeshBasicMaterial({color:0xffffff,fog:false,transparent:true,opacity:.85}),90);
+  {const o=new THREE.Object3D();for(let i=0;i<90;i++){const c=Math.floor(i/5),a=c*2.4,r=330+(c%4)*45;o.position.set(80+Math.cos(a)*r+(i%5)*13-26,95+(c%3)*22+(i%2)*4,60+Math.sin(a)*r+(i%3)*7);o.scale.set(17,6+(i%3)*2,11);o.updateMatrix();clouds.setMatrixAt(i,o.matrix);}scene.add(clouds);}
   const grassT=noise('#4f8a3a',[['#5c9a44',1400],['#447a31',1400]]);grassT.repeat.set(220,220);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),L({map:grassT}));ground.rotation.x=-Math.PI/2;ground.position.y=-.03;ground.receiveShadow=true;scene.add(ground);
   const asphalt=noise('#3c3e44',[['#4a4d54',2500],['#2f3136',2500]]);

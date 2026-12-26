@@ -1,0 +1,40 @@
+# Progreso del proyecto: juego-3d
+
+Memoria del proyecto. Leer antes de trabajar y actualizar al terminar cada cambio.
+
+## Estado actual
+Juego jugable y probado. Artifact (privado): https://claude.ai/artifact/1tv8GSuyHYqwLASu4nwpj2
+
+## Cómo generar y probar
+- `node build.mjs` crea `dist/index.html` (un solo archivo; requiere esbuild).
+- `node test/physics.mjs`, `node test/estres.mjs`, `node test/browser.mjs` (requiere Playwright y Chrome; guarda en `capturas/`, carpeta que debe existir).
+- Para actualizar el artifact: publicar `dist/index.html` en la misma URL.
+
+## Decisiones
+- Sin acceso a npm: three.js r180 copiado desde GitHub en `vendor/`; **físicas propias en lugar de Rapier** y **esbuild en lugar de Vite**.
+- Suspensión por rayos, tracción trasera, paso fijo de 1/120 s con interpolación.
+- Muros por distancia al centro de la pista: no se puede salir del circuito.
+- Modelo del R34, texturas y sonidos generados por código.
+- Contrarreloj de 3 vueltas, 4 checkpoints; salirse mucho de la pista invalida la vuelta.
+- No hubo herramienta para programar mensajes cada 2 horas.
+
+## Fases
+1–5 hechas. 6 (optimización) parcial: mallas unidas e instancing; sin LOD. 7 (pulido): **2 rondas de 30**.
+
+## Rondas de pulido
+1. Ruedas hundidas en el suelo; menú tapaba el coche y se cortaba en celular; pintura sin reflejos.
+2. Menús navegables con mando (y corrección del foco inicial); faros a ras del morro; nubes; corte de sonido al cambiar de marcha.
+
+## Calificación actual (estimación propia)
+Modelo R34 6 · Manejo 7 (sin probar por una persona) · Estabilidad 8 · Controles 8 · Circuito 6 · Interfaz 7 · Rendimiento sin medir en GPU · Visual 5
+
+## Pruebas (Chrome sin GPU)
+Pasan: acelerar, derrape, pausa, reanudar, reinicio tras volcar, cámaras, 4 calidades, contrarreloj completa (piloto automático, vueltas ~70 s), récord tras recargar, volver al menú, mando simulado, táctil emulado, aviso vertical, sin errores de consola. Estrés de 30 min simulados sin NaN ni atravesar suelo o muros.
+No probado: FPS con GPU real, celular real, mando físico, audio escuchado, artifact abierto ya publicado.
+
+## Pendiente
+- Rondas de pulido 3–30: detalle del R34, sonido, entorno, circuito.
+- LOD y más niveles de diferencia entre alta y ultra.
+
+## Historial
+- 2026-12-25: archivo creado; versión estable 1; dos rondas de pulido.

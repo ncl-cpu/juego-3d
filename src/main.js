@@ -107,7 +107,12 @@ function gamepad(){
   pad.t=bt(7);pad.b=bt(6);pad.s=Math.abs(ax)>.12?-ax:0;if(bt(14))pad.s=1;if(bt(15))pad.s=-1;
   pad.h=bt(0)>.5||bt(1)>.5;
   const edge=(i,f)=>{const v=bt(i)>.5;if(v&&!pad['p'+i])f();pad['p'+i]=v;};
-  edge(3,resetCar);edge(2,nextCam);edge(9,()=>state==='pause'?resume():state==='play'?pause():state==='menu'?start('libre'):toMenu());
+  if(state!=='play'){const bs=[...document.querySelectorAll('.panel:not([hidden]) button:not([hidden])')];
+    const mv=d=>{const n=(bs.indexOf(document.activeElement)+d+bs.length)%bs.length;bs[n]?.focus();};
+    edge(12,()=>mv(-1));edge(13,()=>bs.includes(document.activeElement)?mv(1):bs[0]?.focus());
+    edge(0,()=>(bs.includes(document.activeElement)?document.activeElement:bs[0])?.click());
+    edge(9,()=>{if(state==='pause')resume();});return;}
+  edge(3,resetCar);edge(2,nextCam);edge(9,pause);for(const i of [0,12,13])pad['p'+i]=bt(i)>.5;
 }
 function input(){
   const k=(...c)=>c.some(x=>keys[x]);
@@ -224,7 +229,7 @@ function loop(now){
   if(state==='play'){acc+=dt;while(acc>=DT&&state==='play'){simulate();acc-=DT;}
     fx.update(dt);if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').textContent='';}}
   else {acc=0;if(state==='menu')savePrev();}
-  if(state==='play'){const inp=input();audio.update(car.rpm,inp.throttle,car.wheels[2].sliding?car.wheels[2].slip:0,car.v.length(),inp.brake>0);}
+  if(state==='play'){const inp=input();audio.update(car.rpm,inp.throttle,car.wheels[2].sliding?car.wheels[2].slip:0,car.v.length(),inp.brake>0,car.gear);}
   draw(state==='play'?acc/DT:1,state==='pause'?0:dt);
   if(state!=='menu')hud();
   frames++;fpsT+=dt;
