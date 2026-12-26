@@ -1,4 +1,4 @@
-# Progreso del proyecto: juego-3d
+# Progreso del proyecto: Furia R34 (juego-3d)
 
 Memoria del proyecto. Leer antes de trabajar y actualizar al terminar cada cambio.
 
@@ -15,6 +15,8 @@ Juego jugable y probado. Artifact (privado): https://claude.ai/artifact/1tv8GSuy
 - Para activarlo (lo hace el dueño): Settings → Pages → Deploy from a branch → `main` → `/docs`.
 
 ## Decisiones
+- El menú tiene un apartado de créditos (creador: maikkols, con enlace a Instagram).
+- Nombre del juego: Furia R34.
 - Sin acceso a npm: three.js r180 copiado desde GitHub en `vendor/`; **físicas propias en lugar de Rapier** y **esbuild en lugar de Vite**.
 - Suspensión por rayos, tracción trasera, paso fijo de 1/120 s con interpolación.
 - Muros por distancia al centro de la pista: no se puede salir del circuito.

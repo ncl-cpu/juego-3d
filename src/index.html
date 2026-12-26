@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Skyline R34: circuito 3D</title>
-<meta name="claude:search" content="Juego de conducción 3D en el navegador con un coupé estilo Skyline GT-R R34. Se puede conducir libre o hacer contrarreloj de tres vueltas, derrapar y saltar, con teclado, mando o controles táctiles.">
+<title>Furia R34</title>
+<meta name="claude:search" content="Furia R34 es un juego de conducción 3D en el navegador con un coupé estilo Skyline GT-R R34. Se puede conducir libre o hacer contrarreloj de tres vueltas, derrapar y saltar, con teclado, mando o controles táctiles.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -13,9 +13,11 @@ h1{font-size:clamp(24px,6vw,48px);font-style:italic;text-shadow:0 3px 0 #1247b8;
 button{font:600 16px system-ui,sans-serif;color:#fff;background:#1247b8;border:2px solid #7fa4ff;border-radius:10px;padding:9px 18px;cursor:pointer}
 .panel button{width:min(300px,90vw);flex:none}
 #menu{align-items:flex-start;padding-left:max(16px,6vw);background:linear-gradient(90deg,#060a1ae6,#060a1a66 45%,#0000 60%)}
-#menu h1,#menu p{width:min(300px,90vw);text-align:center}#menu h1{font-size:clamp(24px,5vw,40px)}
+#menu h1,#menu p{width:min(300px,90vw);text-align:center}#menu h1{font-size:clamp(22px,4.5vw,34px);white-space:nowrap}
 @media (max-height:500px){#menu{gap:5px;padding-top:6px}#menu button{padding:5px}#menu .ayuda{display:none}}
 button:focus-visible,button:focus{outline:3px solid #ffd21e}
+a.enlace{display:block;flex:none;width:min(300px,90vw);text-align:center;text-decoration:none;font-weight:600;color:#fff;background:#c13584;border:2px solid #ff9ac8;border-radius:10px;padding:9px 18px;-webkit-touch-callout:default}
+a.enlace:focus{outline:3px solid #ffd21e}
 button.sec{background:#1c2340;border-color:#59628a}
 .ayuda{font-size:12px;opacity:.85;text-align:center;max-width:520px}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:2;text-shadow:0 1px 3px #000}
@@ -38,9 +40,9 @@ button.sec{background:#1c2340;border-color:#59628a}
 @media (orientation:portrait) and (pointer:coarse){#girar{display:flex}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="menu" class="panel"><h1>SKYLINE R34</h1><p id="record"></p>
+<div id="menu" class="panel"><h1>FURIA R34</h1><p id="record"></p>
 <button id="libre">Modo libre</button><button id="contrarreloj">Contrarreloj (3 vueltas)</button>
-<button id="calidad" class="sec">Calidad</button><button id="sonido" class="sec">Sonido: sí</button><button id="pantalla" class="sec">Pantalla completa</button>
+<button id="calidad" class="sec">Calidad</button><button id="sonido" class="sec">Sonido: sí</button><button id="pantalla" class="sec">Pantalla completa</button><button id="ver-creditos" class="sec">Créditos</button>
 <p class="ayuda">Teclado: WASD o flechas, Espacio freno de mano, R reiniciar, C cámara, Esc pausa. Mando: gatillos, stick izquierdo, A freno de mano, Y reiniciar, X cámara, Start pausa.</p></div>
 <div id="hud" hidden><div id="crono"><div id="vuelta"></div><div id="tiempo"></div><div id="mejor"></div></div>
 <div id="puntos"></div><div id="msg"></div><canvas id="mapa" width="120" height="120"></canvas>
@@ -50,6 +52,9 @@ button.sec{background:#1c2340;border-color:#59628a}
 <div id="tactil" hidden><button class="tb" data-k="izq">◀</button><button class="tb" data-k="der">▶</button><button class="tb" data-k="freno">FRENO</button><button class="tb" data-k="gas">▲</button><button class="tb" data-k="mano">MANO</button></div>
 <div id="pausa" class="panel" hidden><h1>Pausa</h1><button id="seguir">Reanudar</button><button id="reiniciar">Empezar de nuevo</button><button id="calidad2" class="sec">Calidad</button><button id="salir" class="sec">Volver al menú</button></div>
 <div id="resultados" class="panel" hidden><h1>Resultados</h1><div id="tabla"></div><button id="repetir">Repetir</button><button id="salir2" class="sec">Volver al menú</button></div>
+<div id="creditos" class="panel" hidden><h1>Créditos</h1><p>Creador: <b>maikkols</b></p>
+<a class="enlace" href="https://www.instagram.com/maikkolss?utm_source=qr" target="_blank" rel="noopener noreferrer">Instagram: @maikkolss</a>
+<p class="ayuda">Gráficos con three.js (licencia MIT). Juego de fans, no oficial.</p><button id="cerrar-creditos">Volver</button></div>
 <div id="girar"><div style="font-size:60px">📱↻</div>Gira el teléfono a horizontal para jugar</div>
 <div id="error" class="panel" hidden><p>Tu navegador no permite WebGL2. Prueba con otro navegador o activa la aceleración por hardware.</p></div>
 <!--SCRIPT-->

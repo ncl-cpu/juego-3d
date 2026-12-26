@@ -54,7 +54,7 @@ let state='menu', mode='libre', camMode=0, time=0, lapStart=0, lap=1, nextCp=0, 
 let score=0, combo=0, comboT=0, stuck=0, msgT=0, wasAir=0, progress=0;
 const best=()=>{const v=parseFloat(store.get('r34.mejorVuelta'));return v>0?v:null;};
 function message(t,sec=2){$('msg').textContent=t;msgT=sec;}
-const show=id=>{for(const s of ['menu','pausa','resultados'])$(s).hidden=s!==id;};
+const show=id=>{for(const s of ['menu','pausa','resultados','creditos'])$(s).hidden=s!==id;};
 function refreshMenu(){$('record').textContent=best()?'Mejor vuelta: '+fmt(best()):'Aún no hay mejor vuelta';}
 const prev={p:new THREE.Vector3(),q:new THREE.Quaternion()};
 const savePrev=()=>{prev.p.copy(car.p);prev.q.copy(car.q);};
@@ -88,6 +88,7 @@ addEventListener('keydown',e=>{
   keys[e.code]=true;if(e.repeat)return;
   if(e.code==='KeyR')resetCar();
   if(e.code==='KeyC')nextCam();
+  if(e.code==='Escape'&&!$('creditos').hidden){show('menu');return;}
   if(e.code==='Escape'||e.code==='KeyP')state==='pause'?resume():pause();
 });
 addEventListener('keyup',e=>{keys[e.code]=false;});
@@ -107,7 +108,7 @@ function gamepad(){
   pad.t=bt(7);pad.b=bt(6);pad.s=Math.abs(ax)>.12?-ax:0;if(bt(14))pad.s=1;if(bt(15))pad.s=-1;
   pad.h=bt(0)>.5||bt(1)>.5;
   const edge=(i,f)=>{const v=bt(i)>.5;if(v&&!pad['p'+i])f();pad['p'+i]=v;};
-  if(state!=='play'){const bs=[...document.querySelectorAll('.panel:not([hidden]) button:not([hidden])')];
+  if(state!=='play'){const bs=[...document.querySelectorAll('.panel:not([hidden]) button:not([hidden]),.panel:not([hidden]) a')];
     const mv=d=>{const n=(bs.indexOf(document.activeElement)+d+bs.length)%bs.length;bs[n]?.focus();};
     edge(12,()=>mv(-1));edge(13,()=>bs.includes(document.activeElement)?mv(1):bs[0]?.focus());
     edge(0,()=>(bs.includes(document.activeElement)?document.activeElement:bs[0])?.click());
@@ -241,6 +242,7 @@ function loop(now){
   }
 }
 const click=(id,f)=>$(id).addEventListener('click',e=>{e.currentTarget.blur();f();});
+click('ver-creditos',()=>show('creditos'));click('cerrar-creditos',()=>show('menu'));
 click('libre',()=>start('libre'));click('contrarreloj',()=>start('crono'));
 const cycle=()=>setQuality(NAMES[(NAMES.indexOf(quality)+1)%4]);
 click('calidad',cycle);click('calidad2',cycle);
