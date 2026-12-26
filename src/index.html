@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Furia R34</title>
-<meta name="claude:search" content="Furia R34 es un juego de conducción 3D en el navegador con un coupé estilo Skyline GT-R R34. Se puede conducir libre o hacer contrarreloj de una o tres vueltas con tabla de tiempos, derrapar y saltar, con teclado, mando o controles táctiles.">
+<title>CubaDrift 🇨🇺</title>
+<meta name="claude:search" content="CubaDrift es un juego de conducción 3D en el navegador con un coupé estilo Skyline GT-R R34. Se puede conducir libre o hacer contrarreloj de una o tres vueltas con tabla de tiempos, derrapar y saltar, con teclado, mando o controles táctiles.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#22060D">
 <style>
@@ -20,7 +20,8 @@ button:focus-visible,button:focus,input:focus{outline:3px solid var(--oro)}
 button.sec{background:#ffffff17;border-bottom-color:#0008}
 button.sel{background:var(--oro);color:var(--vino);border-bottom-color:#a5760a}
 #portada{justify-content:flex-end;padding-bottom:12vh;background:linear-gradient(#22060d55,#0000 40%,#22060dee)}
-#portada h1{font-size:clamp(44px,13vw,110px)}
+#portada h1{font-size:clamp(40px,11vw,104px)}
+.cu{font-style:normal;font-size:.7em;text-shadow:none}
 #empezar{background:none;border:0;font-size:22px;animation:latido 1.4s infinite}
 @keyframes latido{50%{opacity:.35}}
 #menu{align-items:flex-start;justify-content:safe center;gap:7px;padding:8px 12px 8px max(14px,env(safe-area-inset-left));background:linear-gradient(100deg,#22060df2,#22060db0 40%,#22060d00 62%)}
@@ -69,13 +70,13 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 @media (orientation:portrait) and (pointer:coarse){body:not(.escribiendo) #girar{display:flex}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="portada" class="panel"><h1>FURIA R34</h1><button id="empezar">Pulsa para empezar</button></div>
-<div id="menu" class="panel" hidden><h1>FURIA R34</h1><p id="record"></p>
+<div id="portada" class="panel"><h1>CUBADRIFT <span class="cu">🇨🇺</span></h1><button id="empezar">Pulsa para empezar</button></div>
+<div id="menu" class="panel" hidden><h1>CUBADRIFT <span class="cu">🇨🇺</span></h1><p id="record"></p>
 <div class="pistas" id="pistas"></div><p id="pista-desc"></p>
 <div class="fila"><button id="libre">Libre</button><button id="una-vuelta">Crono 1 vuelta</button><button id="contrarreloj">Crono 3 vueltas</button></div>
 <div class="fila"><button id="ver-tiempos" class="sec">Top mundial</button><button id="ver-cuenta" class="sec">Cuenta</button><button id="ver-creditos" class="sec">Créditos</button>
 <button id="calidad" class="sec">Calidad</button><button id="sonido" class="sec">Sonido: sí</button><button id="pantalla" class="sec">Pantalla completa</button></div>
-<p class="ayuda">Teclado: WASD o flechas, Espacio freno de mano, R reiniciar, C cámara, Esc pausa. Mando: gatillos, stick izquierdo, A freno de mano, Y reiniciar, X cámara, Start pausa.</p><span id="version">v2</span></div>
+<p class="ayuda">Teclado: WASD o flechas, Espacio freno de mano, R reiniciar, C cámara, Esc pausa. Mando: gatillos, stick izquierdo, A freno de mano, Y reiniciar, X cámara, Start pausa.</p><span id="version">v3</span></div>
 <div id="hud" hidden><div id="crono"><div id="vuelta"></div><div id="tiempo"></div><div id="mejor"></div></div>
 <div id="puntos"></div><div id="msg"></div><canvas id="mapa" width="120" height="120"></canvas>
 <div id="velbox"><span id="vel">0</span> km/h · <b id="marcha">1</b><div id="rpmbox"><div id="rpm"></div></div></div>

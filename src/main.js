@@ -4,6 +4,9 @@ import * as T from './track.js';
 import {makeCar} from './car.js';
 import {makeWorld,THEMES} from './world.js';
 import {online} from './online.js';
+import {makeWater} from './gfx/water.js';
+import {makePost} from './gfx/post.js';
+import {dressCar} from './gfx/carlook.js';
 import {makeEffects} from './effects.js';
 import {makeAudio} from './audio.js';
 const $=id=>document.getElementById(id);
@@ -11,10 +14,11 @@ const store={get(k){try{return localStorage.getItem(k);}catch{return null;}},set
 const fmt=t=>t==null?'--:--.---':`${Math.floor(t/60)}:${(t%60).toFixed(3).padStart(6,'0')}`;
 const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 const Q={ // escala de resolución, sombras, distancia, partículas, fracción de árboles, edificios
-  baja:{px:.6,sh:0,far:350,fx:0,trees:.25,b:false},
-  media:{px:.85,sh:0,far:550,fx:50,trees:.6,b:true},
-  alta:{px:1,sh:1024,far:800,fx:90,trees:1,b:true},
-  ultra:{px:1.6,sh:2048,far:1200,fx:120,trees:1,b:true}};
+  // post: postproceso; ao/steps: muestras de oclusión y de niebla; ref: tamaño del reflejo
+  baja:{px:.6,sh:0,far:350,fx:0,trees:.25,b:false,post:false,ao:0,steps:0,ref:0},
+  media:{px:.85,sh:1024,far:550,fx:50,trees:.6,b:true,post:true,ao:6,steps:4,ref:.35},
+  alta:{px:1,sh:2048,far:800,fx:90,trees:1,b:true,post:true,ao:10,steps:8,ref:.5},
+  ultra:{px:1.6,sh:2048,far:1200,fx:120,trees:1,b:true,post:true,ao:16,steps:14,ref:.75}};
 const NAMES=Object.keys(Q);
 let quality=store.get('r34.calidad');
 if(!Q[quality]) quality=touch?'media':((navigator.hardwareConcurrency||4)>=8?'alta':'media');
@@ -24,8 +28,11 @@ try{renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreferen
 catch(e){$('error').hidden=false;throw e;}
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(62,1,.2,900);
 let trackId=store.get('r34.pista');if(!T.TRACKS.some(t=>t.id===trackId))trackId='ciudad';T.load(trackId);
-const world=makeWorld(scene), car=new Car(), model=makeCar(), fx=makeEffects(scene), audio=makeAudio();
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.info.autoReset=false;
+const water=makeWater(renderer), post=makePost(renderer);
+const world=makeWorld(scene,water), car=new Car(), model=makeCar(), fx=makeEffects(scene), audio=makeAudio();
 scene.add(model.root);
+const look3=dressCar(model,scene);
 let dyn=1;
 function resize(){
   const q=Q[quality];
@@ -34,7 +41,8 @@ function resize(){
 }
 function setQuality(name){
   quality=name;store.set('r34.calidad',name);const q=Q[name];
-  renderer.shadowMap.enabled=q.sh>0;renderer.shadowMap.type=THREE.PCFShadowMap;
+  renderer.shadowMap.enabled=q.sh>0;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  water.setQuality(q.ref);post.setQuality(q);
   const s=world.sun;s.castShadow=q.sh>0;
   if(q.sh){s.shadow.map?.dispose();s.shadow.map=null;s.shadow.mapSize.set(q.sh,q.sh);const c=s.shadow.camera;c.left=c.bottom=-25;c.right=c.top=25;c.far=150;c.updateProjectionMatrix();}
   camera.far=q.far;applyWorld();dyn=1;resize();
@@ -43,6 +51,7 @@ function setQuality(name){
 // ajusta la pista cargada a la calidad elegida
 function applyWorld(){
   const q=Q[quality],w=world.current,th=w.theme;
+  post.setTheme(th,w.sunDir);renderer.toneMappingExposure=th.exposure;look3.uniforms.uRim.value.set(th.sun);look3.uniforms.uDirtCol.value.set(th.dust);
   scene.fog.near=q.far*th.fog[0];scene.fog.far=q.far*th.fog[1];
   w.trees.forEach(t=>t.count=Math.floor(t.instanceMatrix.count*q.trees));if(w.buildings)w.buildings.visible=q.b;
   w.mist.forEach((m,i)=>m.visible=q.fx>0&&(q.fx>80||i%2===0));
@@ -53,7 +62,7 @@ function loadTrack(id){
   trackId=id;store.set('r34.pista',id);T.load(id);
   const env=world.build(id,renderer).env.texture;
   model.root.traverse(o=>{if(o.isMesh){o.material.envMap=env;o.material.envMapIntensity=.8;o.material.needsUpdate=true;}});
-  miniSetup();fx.clear();
+  miniSetup();fx.clear();look3.uniforms.uDirt.value=0;
 }
 addEventListener('resize',resize);
 
@@ -286,9 +295,15 @@ function draw(a,dt){
     camera.position.set(c.x+c.nx*12,3.5,c.z+c.nz*12);look.copy(p);camera.fov=45;
   }
   camSnap=false;camera.updateProjectionMatrix();camera.lookAt(look);
-  world.sun.position.set(p.x+30,p.y+50,p.z+20);world.sun.target.position.copy(p);
-  world.update(performance.now()/1000,camera);fx.updateWeather(dt,camera.position);
-  renderer.render(scene,camera);
+  world.sun.position.copy(world.current.sunDir).multiplyScalar(60).add(p);world.sun.target.position.copy(p);
+  const now=performance.now()/1000;
+  world.update(now,camera);fx.updateWeather(dt,camera.position);look3.update(model.root);
+  // tierra que se pega al coche fuera del asfalto, en barro, nieve o charcos
+  if(state==='play'){const sucio=car.grounded&&car.v.length()>6&&(world.current.theme.snow||trackId==='bosque'||Math.abs(T.project(p.x,p.z,car.hint).lat)>T.HALF+1);
+    const d=look3.uniforms.uDirt;d.value=Math.max(0,Math.min(1,d.value+dt*(car.wheels.some(w=>w.water)?-.5:sucio?.07:0)));}
+  renderer.info.reset();
+  water.reflect(scene,camera,[...world.current.flat,fx.skid,look3.shadow]);
+  post.render(scene,camera,now);
 }
 const mm=$('mapa').getContext('2d');
 let k=1,mapa=()=>[0,0];

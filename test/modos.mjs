@@ -13,7 +13,7 @@ for(const [n,o] of [['chico',devices['iPhone SE landscape']],['pc',{viewport:{wi
   const correr=()=>J(()=>__juego.avanzar(400,window.__pilot));
   await p.route('**/rest/v1/rpc/*',r=>r.abort());await p.goto('file://'+process.cwd()+'/dist/index.html');await p.waitForFunction(()=>window.__juego);await p.click('#empezar');await p.waitForTimeout(1200);
   ok(n+' menú cabe',await J(()=>{const m=document.getElementById('menu');return m.scrollHeight<=m.clientHeight;}));
-  ok(n+' v2 visible',await p.isVisible('#version')&&await txt('#version')==='v2');
+  ok(n+' v3 visible',await p.isVisible('#version')&&await txt('#version')==='v3');
   await p.screenshot({path:`/tmp/v-${n}-menu.png`});
   await hit('#ver-tiempos');ok(n+' tiempos vacío',await p.isVisible('#tiempos')&&(await txt('#top-lista')).includes('Sin tiempos'));await hit('#cerrar-tiempos');ok(n+' vuelve',await p.isVisible('#menu'));
   await hit('#una-vuelta');await J(piloto);ok(n+' modo una vuelta',(await info()).mode==='vuelta');

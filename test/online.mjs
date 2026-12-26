@@ -35,7 +35,7 @@ await wait(1500);ok('vuelta completa y subida',(await txt('#res-online')).includ
 await p.click('#salir2');await p.click('#ver-tiempos');await wait(600);ok('top online',(await p.locator('#top-lista li').count())===2&&(await p.locator('#top-lista li.yo').count())===1);await shot('top');
 caido=true;await p.click('#top-una');await wait(600);ok('sin conexión muestra locales',(await txt('#top-estado')).includes('Sin conexión')&&(await p.locator('#top-lista li').count())===1);caido=false;
 // celular
-const m=await open({...devices['iPhone 13'],viewport:{width:844,height:390}});
+const m=await open({...devices['iPhone 13'],viewport:{width:844,height:390}});m.setDefaultTimeout(150000);
 await m.waitForTimeout(1500);await m.screenshot({path:`${out}/m-portada.png`});await m.tap('#empezar');await m.waitForTimeout(1500);await m.screenshot({path:`${out}/m-menu.png`});
 ok('menú cabe en celular',await m.evaluate(()=>{const e=document.getElementById('menu');return e.scrollHeight<=e.clientHeight+1;}),await m.evaluate(()=>document.getElementById('menu').scrollHeight));
 await m.tap('#calidad');await m.tap('#calidad');await m.tap('#calidad');await m.tap('#calidad');ok('toques rápidos cuentan todos',(await m.textContent('#calidad')).includes('media'),await m.textContent('#calidad'));

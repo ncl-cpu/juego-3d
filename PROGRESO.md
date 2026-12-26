@@ -1,10 +1,11 @@
-# Progreso del proyecto: Furia R34 (juego-3d)
+# Progreso del proyecto: CubaDrift 🇨🇺 (juego-3d)
 
 Memoria del proyecto. Leer antes de trabajar y actualizar al terminar cada cambio.
 
 ## Estado actual
-Juego jugable y probado (v2). Artifact (privado, sigue en v1): https://claude.ai/artifact/1tv8GSuyHYqwLASu4nwpj2
-Web normal: aún sin activar. El repositorio es privado y GitHub Pages no está activado (has_pages=false).
+Juego jugable y probado (v3). Se llama **CubaDrift 🇨🇺** (antes Furia R34).
+Web: repositorio público, GitHub Pages activo, dominio `cubadrift.pntr.dev` en `docs/CNAME` (**no borrar**; no comprobado desde la sesión).
+Artifact (privado, sigue en v1): https://claude.ai/artifact/1tv8GSuyHYqwLASu4nwpj2
 
 ## Cómo generar y probar
 - `node build.mjs` crea `dist/index.html` (un solo archivo; requiere esbuild).
@@ -25,11 +26,20 @@ Web normal: aún sin activar. El repositorio es privado y GitHub Pages no está 
 - El top online no funciona dentro del artifact (bloquea conexiones externas); sí en la web normal.
 - Los proyectos gratis de Supabase pueden pausarse tras una semana sin uso: se reactivan desde su panel.
 
+## v3 (2026-12-26): gráficos
+- `src/gfx/textures.js`: ruido procedural (arena, óxido), grietas en mapa de normales, rugosidad variable, bandera.
+- `src/gfx/water.js`: reflejo plano, ondas y cáusticas (charcos y lago).
+- `src/gfx/scenery.js`: banderas de Cuba de tela que dejan pasar la luz, barriles oxidados con fuego, postes cromados.
+- `src/gfx/carlook.js`: luz de borde, tierra que se acumula, oclusión en los bajos, sombra de contacto.
+- `src/gfx/post.js`: oclusión ambiental, niebla volumétrica, bloom y mapeo de tonos ACES.
+- Calidad `baja` sin postproceso ni reflejo (para celulares lentos). FPS en celular real sin medir.
+- Las claves de `localStorage` (`r34.*`) y el proyecto de Supabase (`furia-r34`) conservan el nombre antiguo para no perder datos.
+
 ## Decisiones
-- Etiqueta de versión en el menú: v2.
+- Etiqueta de versión en el menú: v3.
 - Dos contrarrelojes (1 y 3 vueltas) y pantalla de Tiempos con los 5 mejores de cada una (`r34.tiempos` en el navegador). Solo se guardan carreras con todas las vueltas válidas.
 - El menú tiene un apartado de créditos (creador: maikkols, con enlace a Instagram).
-- Nombre del juego: Furia R34.
+- Nombre del juego: CubaDrift 🇨🇺.
 - Sin acceso a npm: three.js r180 copiado desde GitHub en `vendor/`; **físicas propias en lugar de Rapier** y **esbuild en lugar de Vite**.
 - Suspensión por rayos, tracción trasera, paso fijo de 1/120 s con interpolación.
 - Muros por distancia al centro de la pista: no se puede salir del circuito.
@@ -58,3 +68,4 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 ## Historial
 - 2026-12-25: archivo creado; versión estable 1; dos rondas de pulido.
 - 2026-12-26: v2 (pistas, clima y agua, estilo rally, sin zoom, cuentas y top online).
+- 2026-12-26: v3 (gráficos y nombre CubaDrift).

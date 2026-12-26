@@ -45,7 +45,7 @@ export function makeEffects(scene){
     weather.o.geometry.attributes.position.needsUpdate=true;
   }
   return {
-    mark,puff,setWeather,updateWeather,
+    skid,mark,puff,setWeather,updateWeather,
     setLimit(v){limit=v;puffs.forEach((p,i)=>{if(i>=v){p.life=0;p.s.visible=false;}});},
     update(dt){for(const q of puffs){if(q.life<=0)continue;const d=q.d;q.life-=dt*d.fade;q.vy-=d.g*dt;q.s.position.y+=dt*q.vy;q.s.scale.addScalar(dt*d.grow);q.s.material.opacity=Math.max(0,q.life)*d.alpha;if(q.life<=0||q.s.position.y<0)q.s.visible=false;}},
     clear(){pos.fill(0);g.attributes.position.needsUpdate=true;last.fill(null);for(const q of puffs){q.life=0;q.s.visible=false;}}
