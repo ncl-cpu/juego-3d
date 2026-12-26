@@ -121,8 +121,12 @@ for(const t of T.TRACKS){
   const h=document.createElement('button');h.dataset.id=t.id;h.textContent=t.nombre;h.addEventListener('click',()=>{h.blur();topPista=t.id;verTiempos();});$('top-pistas').append(h);
 }
 function message(t,sec=2){$('msg').textContent=t;msgT=sec;}
-const show=id=>{for(const s of ['portada','menu','pausa','resultados','creditos','tiempos','cuenta'])$(s).hidden=s!==id;document.body.classList.toggle('escribiendo',id==='cuenta');};
-function refreshMenu(){$('record').textContent=(online.user?'Piloto: '+online.user+' · ':'')+(best()?'Mejor vuelta: '+fmt(best()):'Aún no hay mejor vuelta');}
+const show=id=>{for(const s of ['portada','menu','correr','config','pausa','resultados','creditos','tiempos','cuenta'])$(s).hidden=s!==id;document.body.classList.toggle('escribiendo',id==='cuenta');};
+function refreshMenu(){
+  $('record').textContent=best()?'Mejor vuelta: '+fmt(best()):'Aún no hay mejor vuelta';
+  $('piloto').textContent=online.user?'Piloto: '+online.user:'';
+  $('ver-cuenta').textContent=online.user?'Cuenta de '+online.user:'Entrar o crear cuenta';
+}
 const prev={p:new THREE.Vector3(),q:new THREE.Quaternion()};
 const savePrev=()=>{prev.p.copy(car.p);prev.q.copy(car.q);};
 function placeCar(s){car.reset(s);savePrev();lastS=T.project(car.p.x,car.p.z).s;camSnap=true;}
@@ -156,7 +160,7 @@ function finish(){
 }
 async function subir(modo,total){
   const el=$('res-online');
-  if(!online.user){el.textContent='Crea una cuenta (menú → Cuenta) para entrar en el top mundial';return;}
+  if(!online.user){el.textContent='Crea una cuenta (Configuraciones → Cuenta) para entrar en el top mundial';return;}
   el.textContent='Subiendo al top online…';
   try{const r=await online.submit(trackId,modo,total);el.textContent=`Puesto ${r.puesto} del mundo en ${T.track.nombre}`;}
   catch(e){el.textContent=e.message+'. Este tiempo no se subió';}
@@ -166,12 +170,12 @@ async function subir(modo,total){
 const keys={}, pad={}, tc={};
 function clearKeys(){for(const k in keys)delete keys[k];for(const k in tc)delete tc[k];document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));}
 addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'){if(e.code==='Escape'){e.target.blur();show('menu');}return;}
+  if(e.target.tagName==='INPUT'){if(e.code==='Escape'){e.target.blur();show('config');}return;}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
   keys[e.code]=true;if(e.repeat)return;
   if(e.code==='KeyR')resetCar();
   if(e.code==='KeyC')nextCam();
-  if(state==='menu'){if(e.code==='Escape'&&$('portada').hidden)show('menu');return;}
+  if(state==='menu'){if(e.code==='Escape')document.querySelector('.panel:not([hidden]) .volver')?.click();return;}
   if(e.code==='Escape'||e.code==='KeyP')state==='pause'?resume():pause();
 });
 addEventListener('keyup',e=>{keys[e.code]=false;});
@@ -340,11 +344,13 @@ function loop(now){
   }
 }
 const click=(id,f)=>$(id).addEventListener('click',e=>{e.currentTarget.blur();f();});
-click('ver-creditos',()=>show('creditos'));click('cerrar-creditos',()=>show('menu'));
+click('ir-correr',()=>show('correr'));click('volver-correr',()=>show('menu'));
+click('ir-config',()=>show('config'));click('volver-config',()=>show('menu'));
+click('ver-creditos',()=>show('creditos'));click('cerrar-creditos',()=>show('config'));
 click('libre',()=>start('libre'));click('una-vuelta',()=>start('vuelta'));click('ver-tiempos',()=>{topPista=trackId;verTiempos();});click('cerrar-tiempos',()=>show('menu'));
 click('empezar',()=>{audio.init();show('menu');});
 click('top-una',()=>{topModo='una';verTiempos();});click('top-tres',()=>{topModo='tres';verTiempos();});
-click('ver-cuenta',verCuenta);click('cerrar-cuenta',()=>{show('menu');refreshMenu();});
+click('ver-cuenta',verCuenta);click('cerrar-cuenta',()=>{show('config');refreshMenu();});
 $('form-cuenta').addEventListener('submit',e=>{e.preventDefault();acceder('login');});click('registrar',()=>acceder('register'));
 click('cerrar-sesion',async()=>{await online.logout();verCuenta();refreshMenu();});
 // ---- sin zoom al tocar varias veces (iOS ignora user-scalable=no) ----

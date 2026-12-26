@@ -24,9 +24,23 @@ button.sel{background:var(--oro);color:var(--vino);border-bottom-color:#a5760a}
 .cu{font-style:normal;font-size:.7em;text-shadow:none}
 #empezar{background:none;border:0;font-size:22px;animation:latido 1.4s infinite}
 @keyframes latido{50%{opacity:.35}}
-#menu{align-items:flex-start;justify-content:safe center;gap:7px;padding:8px 12px 8px max(14px,env(safe-area-inset-left));background:linear-gradient(100deg,#22060df2,#22060db0 40%,#22060d00 62%)}
-#menu>*{width:min(370px,100%);flex:none}
-#menu h1{font-size:clamp(28px,5vw,40px);text-align:left}
+.lateral{align-items:flex-start;justify-content:safe center;gap:7px;padding:8px 12px 8px max(18px,env(safe-area-inset-left));background:linear-gradient(100deg,#22060df2,#22060db0 40%,#22060d00 64%)}
+.panel.lateral>*{width:min(370px,100%);flex:none}
+.lateral h1{font-size:clamp(28px,5vw,40px);text-align:left}
+.lateral h2{font:400 14px var(--titulo);letter-spacing:2px;text-transform:uppercase;color:var(--oro);border-bottom:2px solid #ffffff26}
+#piloto{font-size:13px;color:var(--oro);min-height:1.2em}
+.grande{position:relative;display:flex;align-items:center;gap:14px;text-align:left;padding:13px 16px;margin-bottom:5px;border-radius:7px;border:0;overflow:hidden;transform:skewX(-9deg);box-shadow:0 5px 0 var(--sombra),0 9px 18px #0008;background:linear-gradient(100deg,var(--c1),var(--c2));animation:entra .5s cubic-bezier(.2,1.4,.4,1) backwards}
+.grande::after{content:'';position:absolute;top:0;bottom:0;right:4px;width:26px;background:repeating-linear-gradient(90deg,#fff5 0 6px,#0000 6px 14px);transition:right .2s}
+.grande:hover::after,.grande:focus::after{right:14px}
+.grande:active{transform:skewX(-9deg) translateY(4px);box-shadow:0 1px 0 var(--sombra);border-bottom:0}
+.grande svg,.grande span{transform:skewX(9deg);pointer-events:none}
+.grande svg{width:34px;height:34px;flex:none}
+.grande b{display:block;font-weight:400;font-size:clamp(21px,3.3vw,27px);line-height:1.05;font-style:italic}
+.grande small{font:600 12px system-ui,sans-serif;text-transform:none;letter-spacing:0;opacity:.85}
+.roja{--c1:#ff3b4e;--c2:#a30f24;--sombra:#5c0613}
+.azul{--c1:#2a72e8;--c2:#0b3a8a;--sombra:#05204f;animation-delay:.08s}
+.oro{--c1:#ffd654;--c2:#e09a10;--sombra:#7a5205;color:var(--vino);animation-delay:.16s}
+@keyframes entra{from{opacity:0;translate:-60px 0}}
 #record{font-size:13px;color:var(--oro)}
 .pistas{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .pistas button{padding:4px 2px;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -48,7 +62,7 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 .par{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .aviso{color:var(--oro);text-align:center;font-size:14px;min-height:1.2em}
 .ayuda{font-size:12px;opacity:.8;text-align:center;max-width:520px}
-@media (max-height:500px){#menu{gap:4px}#menu h1{font-size:26px}#menu .ayuda{display:none}.pistas canvas{width:32px;height:32px}.fila button{padding:6px 3px}
+@media (max-height:500px){.lateral{gap:4px}.lateral h1{font-size:26px}.lateral .ayuda{display:none}.grande{padding:9px 14px}.grande svg{width:28px;height:28px}.lateral>button{padding:7px 14px}.lateral>.grande{padding:8px 16px}.pistas canvas{width:32px;height:32px}.fila button{padding:6px 3px}
 #cuenta{justify-content:flex-start;gap:5px;padding-top:6px}#cuenta h1{font-size:22px}#cuenta input{padding:6px 10px}}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:2;text-shadow:0 1px 3px #000}
 #crono{position:absolute;left:12px;top:10px}#tiempo{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -71,12 +85,20 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="portada" class="panel"><h1>CUBADRIFT <span class="cu">🇨🇺</span></h1><button id="empezar">Pulsa para empezar</button></div>
-<div id="menu" class="panel" hidden><h1>CUBADRIFT <span class="cu">🇨🇺</span></h1><p id="record"></p>
+<div id="menu" class="panel lateral" hidden><h1>CUBADRIFT <span class="cu">🇨🇺</span></h1><p id="piloto"></p>
+<button id="ir-correr" class="grande roja"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 2h2v20H3zM6 3h5v4H6zM16 3h5v4h-5zM11 7h5v4h-5zM6 11h5v4H6zM16 11h5v4h-5z"/></svg><span><b>¡A correr!</b><small>Pistas y contrarreloj</small></span></button>
+<button id="ir-config" class="grande azul"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.700V10.300l2.600-.500.700-1.600L3.800 6l2.400-2.400 2.200 1.500 1.600-.700zM12 8.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z"/></svg><span><b>Configuraciones</b><small>Cuenta y gráficos</small></span></button>
+<button id="ver-tiempos" class="grande oro"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h12v2h4v3c0 3-2 5-4.500 5.200A6 6 0 0113 15.900V19h4v3H7v-3h4v-3.100a6 6 0 01-4.500-3.700C4 12 2 10 2 7V4h4zm0 4H4v1c0 1.500.8 2.6 2 3zm12 0v4c1.200-.4 2-1.500 2-3V6z"/></svg><span><b>Tops</b><small>Los mejores tiempos</small></span></button>
+<span id="version">v4</span></div>
+<div id="correr" class="panel lateral" hidden><h1>¡A correr!</h1><p id="record"></p>
 <div class="pistas" id="pistas"></div><p id="pista-desc"></p>
 <div class="fila"><button id="libre">Libre</button><button id="una-vuelta">Crono 1 vuelta</button><button id="contrarreloj">Crono 3 vueltas</button></div>
-<div class="fila"><button id="ver-tiempos" class="sec">Top mundial</button><button id="ver-cuenta" class="sec">Cuenta</button><button id="ver-creditos" class="sec">Créditos</button>
-<button id="calidad" class="sec">Calidad</button><button id="sonido" class="sec">Sonido: sí</button><button id="pantalla" class="sec">Pantalla completa</button></div>
-<p class="ayuda">Teclado: WASD o flechas, Espacio freno de mano, R reiniciar, C cámara, Esc pausa. Mando: gatillos, stick izquierdo, A freno de mano, Y reiniciar, X cámara, Start pausa.</p><span id="version">v3</span></div>
+<button id="volver-correr" class="sec volver">‹ Volver</button></div>
+<div id="config" class="panel lateral" hidden><h1>Configuraciones</h1>
+<h2>Cuenta</h2><button id="ver-cuenta">Entrar o crear cuenta</button>
+<h2>Gráficos y sonido</h2><div class="par"><button id="calidad" class="sec">Calidad</button><button id="sonido" class="sec">Sonido: sí</button><button id="pantalla" class="sec">Pantalla completa</button><button id="ver-creditos" class="sec">Créditos</button></div>
+<p class="ayuda">Teclado: WASD o flechas, Espacio freno de mano, R reiniciar, C cámara, Esc pausa. Mando: gatillos, stick izquierdo, A freno de mano, Y reiniciar, X cámara, Start pausa.</p>
+<button id="volver-config" class="sec volver">‹ Volver</button></div>
 <div id="hud" hidden><div id="crono"><div id="vuelta"></div><div id="tiempo"></div><div id="mejor"></div></div>
 <div id="puntos"></div><div id="msg"></div><canvas id="mapa" width="120" height="120"></canvas>
 <div id="velbox"><span id="vel">0</span> km/h · <b id="marcha">1</b><div id="rpmbox"><div id="rpm"></div></div></div>
@@ -87,16 +109,16 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 <div id="resultados" class="panel" hidden><h1>Resultados</h1><div id="tabla"></div><button id="repetir">Repetir</button><button id="salir2" class="sec">Volver al menú</button></div>
 <div id="creditos" class="panel" hidden><h1>Créditos</h1><p>Creador: <b>maikkols</b></p>
 <a class="enlace" href="https://www.instagram.com/maikkolss?utm_source=qr" target="_blank" rel="noopener noreferrer">Instagram: @maikkolss</a>
-<p class="ayuda">Gráficos con three.js (licencia MIT). Juego de fans, no oficial.</p><button id="cerrar-creditos">Volver</button></div>
+<p class="ayuda">Gráficos con three.js (licencia MIT). Juego de fans, no oficial.</p><button id="cerrar-creditos" class="volver">Volver</button></div>
 <div id="tiempos" class="panel" hidden><h1>Top de tiempos</h1><div class="chips" id="top-pistas"></div>
 <div class="chips"><button id="top-una">1 vuelta</button><button id="top-tres">3 vueltas</button></div>
-<p id="top-estado" class="aviso"></p><ol id="top-lista"></ol><button id="cerrar-tiempos">Volver</button></div>
+<p id="top-estado" class="aviso"></p><ol id="top-lista"></ol><button id="cerrar-tiempos" class="volver">Volver</button></div>
 <div id="cuenta" class="panel" hidden><h1>Cuenta</h1>
 <form id="form-cuenta" autocomplete="on"><input id="nombre" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16" placeholder="Nombre de piloto">
 <input id="clave" name="password" type="password" autocomplete="current-password" maxlength="72" placeholder="Contraseña (mínimo 6)">
 <div class="par"><button id="entrar" type="submit">Entrar</button><button id="registrar" type="button">Crear cuenta</button></div></form>
 <p id="cuenta-estado" class="aviso"></p><button id="cerrar-sesion" class="sec" hidden>Cerrar sesión</button>
-<p class="ayuda" id="cuenta-ayuda">Apunta tu contraseña: no hay forma de recuperarla. No uses la de otras webs.</p><button id="cerrar-cuenta" class="sec">Volver</button></div>
+<p class="ayuda" id="cuenta-ayuda">Apunta tu contraseña: no hay forma de recuperarla. No uses la de otras webs.</p><button id="cerrar-cuenta" class="sec volver">Volver</button></div>
 <div id="girar"><div style="font-size:60px">📱↻</div>Gira el teléfono a horizontal para jugar</div>
 <div id="error" class="panel" hidden><p>Tu navegador no permite WebGL2. Prueba con otro navegador o activa la aceleración por hardware.</p></div>
 <!--SCRIPT-->

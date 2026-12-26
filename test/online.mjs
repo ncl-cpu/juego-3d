@@ -16,18 +16,18 @@ const p=await open({viewport:{width:1280,height:720}});
 const J=f=>p.evaluate(f),txt=s=>p.textContent(s),wait=ms=>p.waitForTimeout(ms),shot=n=>p.screenshot({path:`${out}/${n}.png`});
 await wait(2000);await shot('portada');await p.click('#empezar');await wait(1500);
 for(const id of ['ciudad','bosque','lago','nieve']){
-  await p.click('#pista-'+id);await wait(2500);await shot('menu-'+id);
+  await p.click('#ir-correr');await p.click('#pista-'+id);await wait(2500);await shot('menu-'+id);
   await p.click('#libre');await J(()=>{const g=__juego,{car:c,T}=g;const q=T.PUDDLES[0],s=T.project(q.x,q.z).s-28;g.car.reset(s);const a=T.pointAt(s);c.v.set(a.tx*18,0,a.tz*18);});
   await p.keyboard.down('KeyW');await wait(2500);await shot('pista-'+id);await p.keyboard.up('KeyW');
   const r=await J(()=>{const g=__juego;return {calls:g.renderer.info.render.calls,tri:g.renderer.info.render.triangles,y:g.car.p.y,up:g.car.upY};});ok('pista '+id,r.up>.9,JSON.stringify(r));
   await J(()=>__juego.toMenu());
 }
-await p.click('#pista-ciudad');
-await p.click('#ver-cuenta');await p.fill('#nombre','maikkols');await p.fill('#clave','123');await p.click('#registrar');await wait(500);ok('clave corta rechazada',(await txt('#cuenta-estado')).includes('contraseña'));
+await p.click('#ir-correr');await p.click('#pista-ciudad');await p.click('#volver-correr');
+await p.click('#ir-config');await p.click('#ver-cuenta');await p.fill('#nombre','maikkols');await p.fill('#clave','123');await p.click('#registrar');await wait(500);ok('clave corta rechazada',(await txt('#cuenta-estado')).includes('contraseña'));
 await p.locator('#clave').pressSequentially('45 c r');{const v=await p.inputValue('#clave');ok('escribir no activa atajos',v.length===9&&v.includes(' c r'),v);}
-await p.fill('#clave','secreto1');await p.click('#registrar');await wait(800);ok('registro',(await txt('#cuenta-estado')).includes('maikkols'));await shot('cuenta');await p.click('#cerrar-cuenta');
+await p.fill('#clave','secreto1');await p.click('#registrar');await wait(800);ok('registro',(await txt('#cuenta-estado')).includes('maikkols'));await shot('cuenta');await p.click('#cerrar-cuenta');await p.click('#volver-config');
 // contrarreloj de 1 vuelta con piloto automático
-await J(()=>__juego.setQuality('baja'));await p.click('#una-vuelta');
+await J(()=>__juego.setQuality('baja'));await p.click('#ir-correr');await p.click('#una-vuelta');
 await J(()=>{const g=__juego,{car:c,T,keys:k}=g;const auto=()=>{const q=T.project(c.p.x,c.p.z,c.hint),v=Math.max(c.speed,0),a=T.pointAt(q.s+8+v*.6),f=c.axis(0,0,1),l=c.axis(1,0,0),dx=a.x-c.p.x,dz=a.z-c.p.z,ang=Math.atan2(dx*l.x+dz*l.z,dx*f.x+dz*f.z);
   let vm=26;for(let d=10;d<70;d+=10){const u=T.pointAt(q.s+d),w=T.pointAt(q.s+d+10),cu=Math.acos(Math.min(1,u.tx*w.tx+u.tz*w.tz))/10;vm=Math.min(vm,Math.sqrt(8/Math.max(cu,1e-4)+10*(d-10)));}
   k.KeyA=ang>.06;k.KeyD=ang<-.06;k.KeyW=v<vm;k.KeyS=v>vm+3;};g.avanzar(200,auto);});
@@ -38,9 +38,9 @@ caido=true;await p.click('#top-una');await wait(600);ok('sin conexión muestra l
 const m=await open({...devices['iPhone 13'],viewport:{width:844,height:390}});m.setDefaultTimeout(150000);
 await m.waitForTimeout(1500);await m.screenshot({path:`${out}/m-portada.png`});await m.tap('#empezar');await m.waitForTimeout(1500);await m.screenshot({path:`${out}/m-menu.png`});
 ok('menú cabe en celular',await m.evaluate(()=>{const e=document.getElementById('menu');return e.scrollHeight<=e.clientHeight+1;}),await m.evaluate(()=>document.getElementById('menu').scrollHeight));
-await m.tap('#calidad');await m.tap('#calidad');await m.tap('#calidad');await m.tap('#calidad');ok('toques rápidos cuentan todos',(await m.textContent('#calidad')).includes('media'),await m.textContent('#calidad'));
+await m.tap('#ir-config');await m.tap('#calidad');await m.tap('#calidad');await m.tap('#calidad');await m.tap('#calidad');ok('toques rápidos cuentan todos',(await m.textContent('#calidad')).includes('media'),await m.textContent('#calidad'));
 await m.tap('#ver-cuenta');await m.screenshot({path:`${out}/m-cuenta.png`});await m.setViewportSize({width:390,height:844});ok('cuenta usable en vertical',!(await m.isVisible('#girar')));
 await m.tap('#cerrar-cuenta');ok('juego pide horizontal',await m.isVisible('#girar'));await m.setViewportSize({width:844,height:390});
-await m.tap('#libre');await m.waitForTimeout(800);for(let i=0;i<6;i++)await m.tap('[data-k=gas]');await m.waitForTimeout(500);await m.screenshot({path:`${out}/m-juego.png`});
+await m.tap('#volver-config');await m.tap('#ir-correr');await m.tap('#libre');await m.waitForTimeout(800);for(let i=0;i<6;i++)await m.tap('[data-k=gas]');await m.waitForTimeout(500);await m.screenshot({path:`${out}/m-juego.png`});
 ok('sin zoom',await m.evaluate(()=>visualViewport.scale===1));
 console.log('errores:',errors.length?errors:'ninguno');await b.close();
