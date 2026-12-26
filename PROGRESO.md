@@ -53,8 +53,14 @@ Pedido a partir de un video de rallyvendetta.com: parecido en estilo, con botone
 - Pruebas: physics, controles, modos, online y browser sin fallos. Sin probar en celular real.
 - Audio v2 del dueño (`cubadrift_sonido_v2.wav`): integración a medias, **no publicada** (quedó en un stash local de una sesión en la nube; si se perdió, pedir el archivo y rehacer).
 
+## v5 (2026-12-26): salas privadas
+- Menú "Multijugador": crear sala o unirse con código de 5 caracteres, hasta 5 pilotos; el creador elige mapa y arranca. 1 vuelta, sin choques entre carros; puesto en vivo y tiempos al final (no van al top).
+- `src/sala.js` (Supabase Realtime por WebSocket, solo broadcast, sin tablas), `src/online-carrera.js`, `test/salas.mjs` (servidor imitado).
+- Límite del plan gratis: ~100 mensajes/s y 2 M/mes. El ritmo baja con más pilotos (2: 10/s … 5: 3/s); varias salas a la vez pueden saturarlo.
+- **Sin probar contra el Supabase real** ni en celulares (la sesión no puede conectar a supabase.co). Sala pública: no hecha.
+
 ## Decisiones
-- Etiqueta de versión en el menú: v4.
+- Etiqueta de versión en el menú: v5 (garaje y Supra).
 - Dos contrarrelojes (1 y 3 vueltas) y pantalla de Tiempos con los 5 mejores de cada una (`r34.tiempos` en el navegador). Solo se guardan carreras con todas las vueltas válidas.
 - El menú tiene un apartado de créditos (creador: maikkols, con enlace a Instagram).
 - Nombre del juego: CubaDrift 🇨🇺.
