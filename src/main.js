@@ -9,6 +9,7 @@ import {makePost} from './gfx/post.js';
 import {dressCar} from './gfx/carlook.js';
 import {makeEffects} from './effects.js';
 import {makeAudio} from './audio.js';
+import {makeNotes,upcoming,sign} from './pace.js';
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k);}catch{return null;}},set(k,v){try{localStorage.setItem(k,v);}catch{}}};
 const fmt=t=>t==null?'--:--.---':`${Math.floor(t/60)}:${(t%60).toFixed(3).padStart(6,'0')}`;
@@ -62,7 +63,7 @@ function loadTrack(id){
   trackId=id;store.set('r34.pista',id);T.load(id);
   const env=world.build(id,renderer).env.texture;
   model.root.traverse(o=>{if(o.isMesh){o.material.envMap=env;o.material.envMapIntensity=.8;o.material.needsUpdate=true;}});
-  miniSetup();fx.clear();look3.uniforms.uDirt.value=0;
+  miniSetup();fx.clear();look3.uniforms.uDirt.value=0;notes=makeNotes();
 }
 addEventListener('resize',resize);
 
@@ -121,6 +122,20 @@ for(const t of T.TRACKS){
   const h=document.createElement('button');h.dataset.id=t.id;h.textContent=t.nombre;h.addEventListener('click',()=>{h.blur();topPista=t.id;verTiempos();});$('top-pistas').append(h);
 }
 function message(t,sec=2){$('msg').textContent=t;msgT=sec;}
+// ---- salida y notas de copiloto ----
+let notes=[],salidaT=0,notaKey='';
+function salida(n){
+  const el=$('numero');$('salida').hidden=false;salidaT=n?1.1:1;
+  el.textContent=n||'¡YA!';el.className=n?'':'ya';el.style.animation='none';void el.offsetWidth;el.style.animation='';
+  document.querySelectorAll('.luces i').forEach((l,i)=>l.className=!n?'v':i<=3-n?'r':'');
+}
+function hudNotas(){
+  const list=upcoming(notes,T.project(car.p.x,car.p.z,car.hint).s).filter((e,i)=>e.d<(i?170:120));
+  const key=list.map(e=>e.n.s).join();
+  if(key!==notaKey){notaKey=key;$('nota').innerHTML=list.map(e=>`<div class="senal">${sign(e.n)}<b></b></div>`).join('');}
+  list.forEach((e,i)=>{const el=$('nota').children[i];el.classList.toggle('cerca',!i&&e.d>0&&e.d<35);
+    el.lastChild.textContent=e.d?Math.max(10,Math.round(e.d/10)*10)+' m':'¡YA!';});
+}
 const show=id=>{for(const s of ['portada','menu','correr','config','pausa','resultados','creditos','tiempos','cuenta'])$(s).hidden=s!==id;document.body.classList.toggle('escribiendo',id==='cuenta');};
 function refreshMenu(){
   $('record').textContent=best()?'Mejor vuelta: '+fmt(best()):'Aún no hay mejor vuelta';
@@ -135,10 +150,11 @@ function start(m){
   mode=m;state='play';show(null);$('hud').hidden=false;$('tactil').hidden=!touch;
   audio.init();fx.clear();placeCar(T.LENGTH-10);
   time=0;lapStart=0;lap=1;nextCp=0;lapTimes=[];valid=true;score=0;combo=0;progress=0;
-  countdown=timed()?3:0;message(timed()?'3':'Modo libre: ¡a conducir!',timed()?1:2.5);recUna=tiempos().una[0]?.t??null;
+  countdown=timed()?3:0;$('salida').hidden=true;salidaT=0;notaKey='';$('nota').innerHTML='';
+  if(timed()){$('msg').textContent='';msgT=0;salida(3);audio.beep(660);}else message('Modo libre: ¡a conducir!',2.5);
   $('crono').hidden=!timed();clearKeys();
 }
-function toMenu(){state='menu';show('menu');$('hud').hidden=true;$('tactil').hidden=true;refreshMenu();audio.suspend();clearKeys();fx.clear();placeCar(T.LENGTH-12);}
+function toMenu(){model.body.rotation.set(0,0,0);state='menu';show('menu');$('hud').hidden=true;$('tactil').hidden=true;refreshMenu();audio.suspend();clearKeys();fx.clear();placeCar(T.LENGTH-12);}
 function pause(){if(state!=='play')return;state='pause';show('pausa');$('tactil').hidden=true;audio.suspend();clearKeys();}
 function resume(){if(state!=='pause')return;state='play';show(null);$('tactil').hidden=!touch;audio.resume();}
 // reinicio: al centro de la pista en el punto actual (en contrarreloj no salta checkpoints)
@@ -256,7 +272,7 @@ function simulate(){
   savePrev();
   const inp=countdown>0?{...NONE,handbrake:true}:input();
   if(countdown>0){const n=Math.ceil(countdown);countdown-=DT;
-    if(countdown<=0){message('¡YA!',1);audio.beep(1320);}else if(Math.ceil(countdown)!==n){message(String(Math.ceil(countdown)),1);audio.beep(660);}
+    if(countdown<=0){salida(0);audio.beep(1320);}else if(Math.ceil(countdown)!==n){salida(Math.ceil(countdown));audio.beep(660);}
   }
   car.step(inp,DT);
   if(countdown<=0){time+=DT;rules(inp);}
@@ -324,17 +340,27 @@ function hud(){
   if(timed()){const c=T.pointAt(nextCp<4?T.CHECKPOINTS[nextCp]:0);dot(c.x,c.z,'#ffd21e',4);}
   dot(car.p.x,car.p.z,'#ff3b30',4);
 }
+// la carrocería se inclina en las curvas y cabecea al frenar
+const vAnt=new THREE.Vector3(),ac=new THREE.Vector3();
 let lastT=performance.now(),acc=0,frames=0,fpsT=0,fps=0;
+function inclinar(dt){
+  if(dt<=0)return;ac.copy(car.v).sub(vAnt).divideScalar(dt);vAnt.copy(car.v);
+  const ok=car.grounded>=3&&ac.lengthSq()<900,lat=ok?ac.dot(car.axis(1,0,0)):0,fr=ok?ac.dot(car.axis(0,0,1)):0,k=1-Math.exp(-dt*7),b=model.body;
+  b.rotation.z+=(THREE.MathUtils.clamp(lat*.0045,-.065,.065)-b.rotation.z)*k;
+  b.rotation.x+=(THREE.MathUtils.clamp(-fr*.0035,-.04,.04)-b.rotation.x)*k;
+}
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min(.1,Math.max(0,(now-lastT)/1000));lastT=now;
   gamepad();
   if(state==='play'){acc+=dt;while(acc>=DT&&state==='play'){simulate();acc-=DT;}
-    fx.update(dt);if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').textContent='';}}
+    fx.update(dt);if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').textContent='';}
+    if(salidaT>0){salidaT-=dt;if(salidaT<=0)$('salida').hidden=true;}
+    inclinar(dt);}
   else {acc=0;if(state==='menu'){savePrev();fx.update(dt);}}
   if(state==='play'){const inp=input();audio.update(car.rpm,inp.throttle,car.wheels[2].sliding?car.wheels[2].slip:0,car.v.length(),inp.brake>0,car.gear);}
   draw(state==='play'?acc/DT:1,state==='pause'?0:dt);
-  if(state!=='menu')hud();
+  if(state!=='menu'){hud();hudNotas();}
   frames++;fpsT+=dt;
   if(fpsT>=1){fps=frames/fpsT;frames=0;fpsT=0;
     // resolución dinámica

@@ -65,20 +65,57 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 @media (max-height:500px){.lateral{gap:4px}.lateral h1{font-size:26px}.lateral .ayuda{display:none}.grande{padding:9px 14px}.grande svg{width:28px;height:28px}.lateral>button{padding:7px 14px}.lateral>.grande{padding:8px 16px}.pistas canvas{width:32px;height:32px}.fila button{padding:6px 3px}
 #cuenta{justify-content:flex-start;gap:5px;padding-top:6px}#cuenta h1{font-size:22px}#cuenta input{padding:6px 10px}}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:2;text-shadow:0 1px 3px #000}
-#crono{position:absolute;left:12px;top:10px}#tiempo{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+#crono{position:absolute;left:50%;top:6px;transform:translateX(-50%);text-align:center;white-space:nowrap}
+#tiempo{font:400 36px/1 var(--titulo);font-style:italic;letter-spacing:1px;font-variant-numeric:tabular-nums;text-shadow:2px 3px 0 #000a}
+#vuelta,#mejor{font:400 13px var(--titulo);letter-spacing:1px;text-transform:uppercase}#mejor{color:var(--oro)}
+#nota{position:absolute;left:max(10px,env(safe-area-inset-left));top:8px;display:flex;align-items:flex-start;gap:6px}
+.senal{display:flex;flex-direction:column;align-items:center;width:clamp(58px,19vh,84px);animation:voltea .35s cubic-bezier(.3,1.5,.5,1)}
+.senal svg{width:100%;filter:drop-shadow(0 3px 3px #0009)}
+.senal b{white-space:nowrap;font:400 15px var(--titulo);letter-spacing:.5px;background:#111c;border-radius:3px;padding:0 6px;margin-top:-4px;position:relative}
+.senal+.senal{width:clamp(36px,11vh,50px);opacity:.85}.senal+.senal b{font-size:11px}
+.senal.cerca svg{animation:pulso .5s infinite alternate}
+@keyframes voltea{from{transform:perspective(200px) rotateY(90deg) scale(.6);opacity:0}}
+@keyframes pulso{to{transform:scale(1.09)}}
+#salida{position:absolute;left:0;right:0;top:24%;display:flex;flex-direction:column;align-items:center;gap:6px}
+.luces{display:flex;gap:10px;background:#111d;padding:7px 12px;border-radius:30px}
+.luces i{width:20px;height:20px;border-radius:50%;background:#444}
+.luces i.r{background:#ff2d2d;box-shadow:0 0 14px #ff2d2d}.luces i.v{background:#38e06a;box-shadow:0 0 14px #38e06a}
+#numero{font:400 clamp(72px,26vh,150px)/1 var(--titulo);font-style:italic;color:#fff4dc;text-shadow:0 1px 0 #d9c49a,0 2px 0 #d9c49a,0 3px 0 #c9ae7d,0 4px 0 #b99a66,0 5px 0 #a98852,0 6px 0 #8c6d3c,0 12px 14px #000a;animation:golpe .4s cubic-bezier(.2,1.6,.4,1)}
+#numero.ya{color:#ffd21e;text-shadow:0 1px 0 #e0a810,0 2px 0 #e0a810,0 3px 0 #c98f0a,0 4px 0 #b07a05,0 5px 0 #976600,0 6px 0 #7d5400,0 12px 14px #000a}
+@keyframes golpe{from{transform:scale(2.6) rotate(-8deg);opacity:0}}
 #mapa{position:absolute;right:8px;top:52px;width:110px;height:110px;opacity:.85}
 #velbox{position:absolute;right:16px;bottom:12px;text-align:right}#vel{font-size:52px;font-weight:800;font-style:italic}
 #rpmbox{width:150px;height:8px;background:#0008;border-radius:4px;overflow:hidden;margin-left:auto}#rpm{height:100%;background:linear-gradient(90deg,#3c6,#fc3,#f33);width:0;background-size:150px}
-#puntos{position:absolute;left:50%;top:48px;transform:translateX(-50%);font-weight:700;color:#ffd21e;white-space:pre}
+#puntos{position:absolute;left:50%;top:86px;transform:translateX(-50%);font-weight:700;color:#ffd21e;white-space:pre}
 #msg{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:26px;font-weight:800}
 #botones{position:absolute;right:8px;top:8px;display:flex;gap:6px;pointer-events:auto}#botones button{padding:5px 12px;background:#0009}
 #stats{position:absolute;left:12px;bottom:4px;font-size:11px}
 #tactil{position:fixed;inset:0;pointer-events:none;z-index:3}
-.tb{position:absolute;pointer-events:auto;touch-action:none;width:clamp(64px,19vh,96px);height:clamp(64px,19vh,96px);border-radius:50%;background:#0006;border:2px solid #fff9;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;padding:0}
-.tb.on{background:#e8273cdd}
-[data-k=izq]{left:16px;bottom:20px}[data-k=der]{left:calc(32px + clamp(64px,19vh,96px));bottom:20px}
-[data-k=gas]{right:16px;bottom:20px}[data-k=freno]{right:calc(30px + clamp(64px,19vh,96px));bottom:20px;font-size:15px}
-[data-k=mano]{right:16px;bottom:calc(34px + clamp(64px,19vh,96px));font-size:15px}
+#tactil{--g:clamp(64px,19vh,96px)}
+.tb{position:absolute;pointer-events:auto;touch-action:none;width:var(--g);height:var(--g);background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+.tb:active{transform:none;border:0}
+.tb svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 4px 3px #0009);transition:transform .07s}
+.tb.on svg{transform:translateY(3px) scale(.93)}
+.tb .base{fill:#0c2350cc;stroke:#fff;stroke-width:4;stroke-linejoin:round}
+.tb .ico{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.tb.on .base{fill:#e8273c}
+.tb text{font:400 21px var(--titulo);fill:#fff;text-anchor:middle;letter-spacing:1px}
+[data-k=gas] .base{fill:#141a26d9;stroke:#e8273c;stroke-width:5}
+[data-k=gas] .luz{fill:#ffffff38}
+[data-k=gas].on .base{fill:#2a0b12ee;stroke:#ffc93c}
+[data-k=gas].on .luz{animation:turbo .48s infinite}
+[data-k=gas].on .l1{animation-delay:.08s}[data-k=gas].on .l2{animation-delay:.16s}[data-k=gas].on .l3{animation-delay:.24s}
+@keyframes turbo{0%,100%{fill:#ffc93c}45%{fill:#ff3b30}}
+[data-k=freno] .base{fill:#b8132ad9}[data-k=freno].on .base{fill:#ff3b30}
+[data-k=freno] .aro{fill:none;stroke:#ffffffb0;stroke-width:2.5}
+[data-k=mano] .base{fill:#141a26d9;stroke:#ffc93c}
+[data-k=mano] .ico{stroke:#ffc93c;stroke-width:6}
+[data-k=mano] text{font-size:28px;fill:#ffc93c}
+[data-k=mano].on .base{fill:#ffc93c}[data-k=mano].on .ico{stroke:#22060d}[data-k=mano].on text{fill:#22060d}
+[data-k=izq]{left:14px;bottom:18px}[data-k=der]{left:calc(28px + var(--g));bottom:18px}
+[data-k=gas]{right:14px;bottom:14px;height:calc(var(--g)*1.6)}
+[data-k=freno]{right:calc(28px + var(--g));bottom:14px}
+[data-k=mano]{right:calc(34px + var(--g));bottom:calc(26px + var(--g));width:calc(var(--g)*.82);height:calc(var(--g)*.82)}
 @media (pointer:coarse){#velbox{right:50%;transform:translateX(50%);text-align:center;bottom:6px}#rpmbox{margin:auto}#vel{font-size:36px}#mapa{width:84px;height:84px}#msg{font-size:20px}}
 #girar{position:fixed;inset:0;background:#22060d;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:22px;flex-direction:column;gap:14px}
 @media (orientation:portrait) and (pointer:coarse){body:not(.escribiendo) #girar{display:flex}}
@@ -100,11 +137,11 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 <p class="ayuda">Teclado: WASD o flechas, Espacio freno de mano, R reiniciar, C cámara, Esc pausa. Mando: gatillos, stick izquierdo, A freno de mano, Y reiniciar, X cámara, Start pausa.</p>
 <button id="volver-config" class="sec volver">‹ Volver</button></div>
 <div id="hud" hidden><div id="crono"><div id="vuelta"></div><div id="tiempo"></div><div id="mejor"></div></div>
-<div id="puntos"></div><div id="msg"></div><canvas id="mapa" width="120" height="120"></canvas>
+<div id="puntos"></div><div id="nota"></div><div id="salida" hidden><div class="luces"><i></i><i></i><i></i></div><div id="numero"></div></div><div id="msg"></div><canvas id="mapa" width="120" height="120"></canvas>
 <div id="velbox"><span id="vel">0</span> km/h · <b id="marcha">1</b><div id="rpmbox"><div id="rpm"></div></div></div>
 <div id="botones"><button id="breset" title="Reiniciar coche">↺</button><button id="bcam" title="Cámara">📷</button><button id="bstats" title="Rendimiento">FPS</button><button id="bpausa" title="Pausa">❚❚</button></div>
 <div id="stats" hidden></div></div>
-<div id="tactil" hidden><button class="tb" data-k="izq">◀</button><button class="tb" data-k="der">▶</button><button class="tb" data-k="freno">FRENO</button><button class="tb" data-k="gas">▲</button><button class="tb" data-k="mano">MANO</button></div>
+<div id="tactil" hidden><button class="tb" data-k="izq" aria-label="Izquierda"><svg viewBox="0 0 100 100"><g><path class="base" d="M3 50L35 7H92Q98 7 95 13L72 50L95 87Q98 93 92 93H35Z"/><path class="ico" d="M38 28L22 50L38 72M62 28L46 50L62 72"/></g></svg></button><button class="tb" data-k="der" aria-label="Derecha"><svg viewBox="0 0 100 100"><g transform="matrix(-1 0 0 1 100 0)"><path class="base" d="M3 50L35 7H92Q98 7 95 13L72 50L95 87Q98 93 92 93H35Z"/><path class="ico" d="M38 28L22 50L38 72M62 28L46 50L62 72"/></g></svg></button><button class="tb" data-k="freno" aria-label="Freno"><svg viewBox="0 0 100 100"><path class="base" d="M31 4H69L96 31V69L69 96H31L4 69V31Z"/><path class="aro" d="M34 12H66L88 34V66L66 88H34L12 66V34Z"/><text x="50" y="58">FRENO</text></svg></button><button class="tb" data-k="gas" aria-label="Acelerar"><svg viewBox="0 0 100 160"><path class="base" d="M22 4H78Q88 4 89 14L97 146Q98 156 88 156H12Q2 156 3 146L11 14Q12 4 22 4Z"/><path class="luz l0" d="M24 124L50 104L76 124V135L50 115L24 135Z"/><path class="luz l1" d="M24 96L50 76L76 96V107L50 87L24 107Z"/><path class="luz l2" d="M24 68L50 48L76 68V79L50 59L24 79Z"/><path class="luz l3" d="M24 40L50 20L76 40V51L50 31L24 51Z"/></svg></button><button class="tb" data-k="mano" aria-label="Freno de mano"><svg viewBox="0 0 100 100"><circle class="base" cx="50" cy="50" r="46"/><g class="ico"><circle cx="50" cy="50" r="21"/><path d="M22 28Q8 50 22 72M78 28Q92 50 78 72"/></g><text x="50" y="59">P</text></svg></button></div>
 <div id="pausa" class="panel" hidden><h1>Pausa</h1><button id="seguir">Reanudar</button><button id="reiniciar">Empezar de nuevo</button><button id="calidad2" class="sec">Calidad</button><button id="salir" class="sec">Volver al menú</button></div>
 <div id="resultados" class="panel" hidden><h1>Resultados</h1><div id="tabla"></div><button id="repetir">Repetir</button><button id="salir2" class="sec">Volver al menú</button></div>
 <div id="creditos" class="panel" hidden><h1>Créditos</h1><p>Creador: <b>maikkols</b></p>

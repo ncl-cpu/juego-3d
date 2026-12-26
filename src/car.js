@@ -15,10 +15,39 @@ function loft(secs,mat,caps=true){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   return new THREE.Mesh(g,mat);
 }
+// Vinilos propios con la bandera cubana (se pintan en un canvas).
+function decal(w,h,draw){
+  const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  return new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.05,roughness:.3,metalness:.2,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+}
+function star(g,x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.4:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}g.closePath();g.fillStyle='#fff';g.fill();}
+// frenteIzq: true si el morro del coche queda a la izquierda del dibujo
+const side=frenteIzq=>g=>{
+  const X=x=>frenteIzq?x:512-x;
+  const band=(y0,y1,col,x0)=>{g.fillStyle=col;g.beginPath();g.moveTo(X(x0),y0);g.lineTo(X(512),y0-22);g.lineTo(X(512),y1-22);g.lineTo(X(x0-14),y1);g.closePath();g.fill();};
+  band(78,94,'#fff',60);band(100,108,'#fff',40);band(114,128,'#e8273c',24);
+  g.fillStyle='#e8273c';g.beginPath();g.moveTo(X(0),6);g.lineTo(X(150),66);g.lineTo(X(0),126);g.closePath();g.fill();star(g,X(46),66,27);
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
+  g.font='italic 900 38px Impact,sans-serif';g.fillText('CUBADRIFT',X(310),34);
+  g.font='italic 700 22px sans-serif';g.fillText('maikkols',X(310),66);
+};
+function livery(body){
+  const put=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);m.receiveShadow=false;body.add(m);return m;};
+  for(const s of [1,-1]){const g=new THREE.PlaneGeometry(1.46,.37);g.rotateY(s*Math.PI/2);g.translate(s*.908,-.005,-.06);put(g,decal(512,130,side(s>0)));}
+  // capó: franjas y triángulo con estrella
+  const hood=decal(256,384,g=>{for(const [x,w] of [[46,36],[110,36],[174,36]]){g.fillStyle='#fff';g.fillRect(x,0,w,384);}
+    g.fillStyle='#e8273c';g.beginPath();g.moveTo(20,384);g.lineTo(128,210);g.lineTo(236,384);g.closePath();g.fill();star(g,128,322,38);});
+  const Z=[1.02,1.33,1.8,2.17],Y=[.285,.243,.183,.118],X=[-.4,0,.4],pos=[],uv=[],idx=[];
+  Z.forEach((z,i)=>X.forEach(x=>{pos.push(x,Y[i]+(x?.022:0),z);uv.push(.5-x/.8,1-(z-Z[0])/(Z[3]-Z[0]));}));
+  for(let i=0;i<3;i++)for(let k=0;k<2;k++){const a=i*3+k;idx.push(a,a+3,a+1,a+1,a+3,a+4);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  put(g,hood);
+}
 export function makeCar(){
   const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:.2,side:THREE.DoubleSide,...o});
   const paint=M(0x1a5cd6,{metalness:.45,roughness:.25}), glass=M(0x22384c,{metalness:.8,roughness:.08}),
-    black=M(0x0c0d10,{roughness:.8}), chrome=M(0xc9ced6,{metalness:.9,roughness:.25}), rim=M(0x8d929c,{metalness:.85,roughness:.3}),
+    black=M(0x0c0d10,{roughness:.8}), chrome=M(0xc9ced6,{metalness:.9,roughness:.25}), rim=M(0xd6a22a,{metalness:.8,roughness:.3}), white=M(0xf2f4f7,{metalness:.3,roughness:.35}), lamp=M(0xfff6d0,{emissive:0xbba860,roughness:.15}),
     head=M(0xf4f8ff,{emissive:0x8899aa,roughness:.1}), red=M(0xd1101c,{emissive:0x500004}), amber=M(0xff9a10,{emissive:0x442200}),
     seat=M(0x2a2d36,{roughness:.95});
   const root=new THREE.Group(), body=new THREE.Group();root.add(body);
@@ -44,7 +73,8 @@ export function makeCar(){
     return {z,p:[...s,...s.slice(0,-1).reverse().map(([x,y])=>[-x,y])]};};
   body.add(loft([roofSec(-1.42,.8,.7,.37),roofSec(-.78,.79,.6,.74),roofSec(-.2,.8,.63,.79),roofSec(.28,.8,.61,.75),roofSec(.98,.79,.7,.30)],glass));
   // techo y pilares pintados
-  body.add(loft([{z:-.8,p:[[.615,.73],[.54,.766],[0,.792],[-.54,.766],[-.615,.73]]},{z:-.2,p:[[.645,.775],[.56,.815],[0,.84],[-.56,.815],[-.645,.775]]},{z:.3,p:[[.625,.737],[.54,.774],[0,.8],[-.54,.774],[-.625,.737]]}],paint,false));
+  body.add(loft([{z:-.8,p:[[.615,.73],[.54,.766],[0,.792],[-.54,.766],[-.615,.73]]},{z:-.2,p:[[.645,.775],[.56,.815],[0,.84],[-.56,.815],[-.645,.775]]},{z:.3,p:[[.625,.737],[.54,.774],[0,.8],[-.54,.774],[-.625,.737]]}],white,false));
+  add(box(.34,.07,.3,white),0,.855,-.05);add(box(.28,.04,.03,black),0,.855,.105); // toma de aire del techo
   const bar=(a,b,th,m)=>{const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),o=box(th,th,va.distanceTo(vb),m);
     o.position.copy(va).add(vb).multiplyScalar(.5);o.lookAt(vb);body.add(o);return o;};
   for(const s of [1,-1]){
@@ -83,6 +113,11 @@ export function makeCar(){
   add(box(1.2,.14,.14,black),0,-.29,-2.21);                 // difusor
   add(box(.42,.13,.02,head),0,.0,-2.305);                   // matrícula en blanco
   const ex=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.25,14,1,true),chrome);ex.rotation.x=Math.PI/2;add(ex,-.55,-.29,-2.29);
+  // equipo de rally: barra de focos y faldillas
+  for(const x of [-.36,-.125,.125,.36]){
+    const can=new THREE.Mesh(new THREE.CylinderGeometry(.105,.085,.11,16),black);can.rotation.x=Math.PI/2;add(can,x,.075,2.37);
+    const l=new THREE.Mesh(new THREE.CylinderGeometry(.083,.083,.02,16),lamp);l.rotation.x=Math.PI/2;add(l,x,.075,2.43);}
+  for(const s of [1,-1])for(const z of [SPEC.zf-.45,SPEC.zr-.45])add(box(.27,.27,.03,red),s*.78,-.39,z);
   // interior
   for(const s of [1,-1]){add(box(.36,.1,.4,seat),s*.34,.24,-.2);add(box(.36,.42,.1,seat),s*.34,.43,-.45).rotation.x=-.2;}
   const sw=new THREE.Mesh(new THREE.TorusGeometry(.15,.022,8,20),black);add(sw,-.34,.37,.42).rotation.x=-.3;
@@ -107,5 +142,6 @@ export function makeCar(){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
     const mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;mesh.receiveShadow=false;body.add(mesh);}
   wheels.forEach(w=>w.spin.children.forEach(c=>c.castShadow=true));
-  return {root,wheels,tail:red};
+  livery(body);
+  return {root,body,wheels,tail:red};
 }
