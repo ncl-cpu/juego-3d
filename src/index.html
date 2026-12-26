@@ -42,9 +42,7 @@ button.sel{background:var(--oro);color:var(--vino);border-bottom-color:#a5760a}
 .oro{--c1:#ffd654;--c2:#e09a10;--sombra:#7a5205;color:var(--vino);animation-delay:.16s}
 @keyframes entra{from{opacity:0;translate:-60px 0}}
 .verde{--c1:#2fbf6b;--c2:#0f6b39;--sombra:#063b1f}.morado{--c1:#8b5cf6;--c2:#4c1d95;--sombra:#2b0f5c}
-#menu{gap:4px}#menu .grande{padding:6px 14px;margin-bottom:2px}#menu .grande b{font-size:clamp(19px,3vw,25px)}#menu .grande svg{width:26px;height:26px}
-@media (max-height:500px){#menu .grande small{display:none}#menu h1{font-size:24px}}
-@media (max-height:340px){#menu .grande{padding:4px 14px}.carro{min-height:56px}}
+@media (max-height:340px){.carro{min-height:56px}}
 .carros{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .carro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:74px;padding:6px 4px;border-radius:5px;font-size:15px}
 .carro b{font-weight:400;font-family:var(--titulo);text-transform:uppercase}.carro small{font:600 11px system-ui,sans-serif;text-transform:none}
@@ -136,17 +134,32 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 @media (pointer:coarse){#velbox{right:50%;transform:translateX(50%);text-align:center;bottom:6px}#rpmbox{margin:auto}#vel{font-size:36px}#mapa{width:84px;height:84px}#msg{font-size:20px}}
 #girar{position:fixed;inset:0;background:#22060d;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:22px;flex-direction:column;gap:14px}
 @media (orientation:portrait) and (pointer:coarse){body:not(.escribiendo) #girar{display:flex}}
+#menu{gap:8px}
+#menu .grande{margin:0;transform:none;border-radius:14px;border:1px solid #ffffff38;box-shadow:0 4px 0 var(--sombra),0 8px 16px #0007;padding:10px 14px;gap:12px}
+#menu .grande:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sombra)}
+#menu .grande svg,#menu .grande span{transform:none}
+#menu .grande::after{display:none}
+#menu .grande b{font-size:clamp(16px,2.4vw,20px)}#menu .grande small{display:block}
+#menu .grande svg{width:28px;height:28px}
+#menu #ir-correr{padding:16px 18px}#menu #ir-correr b{font-size:clamp(24px,4vw,32px)}#menu #ir-correr svg{width:38px;height:38px}
+.rejilla{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px}
+.rejilla .grande{min-width:0;min-height:48px}#menu .rejilla .grande{gap:8px;padding-left:10px;padding-right:6px}#menu .rejilla .grande b{font-size:clamp(14px,1.9vw,17px);letter-spacing:0}#menu .rejilla .grande svg{width:22px;height:22px}
+#menu #ir-config{justify-content:center;padding:7px;background:#ffffff14;box-shadow:none;--sombra:#0000}
+#menu #ir-config b{font-size:15px}#menu #ir-config small{display:none}#menu #ir-config svg{width:18px;height:18px}
+@media (max-height:360px){#menu{gap:5px}#menu h1{font-size:22px}#menu .grande{padding:6px 10px}#menu #ir-correr{padding:8px 14px}#menu .grande small{display:none}.rejilla{gap:7px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="portada" class="panel"><h1>CUBADRIFT <span class="cu">🇨🇺</span></h1><button id="empezar">Pulsa para empezar</button></div>
 <div id="menu" class="panel lateral" hidden><h1>CUBADRIFT <span class="cu">🇨🇺</span></h1><p id="piloto"></p>
 <button id="ir-correr" class="grande roja"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 2h2v20H3zM6 3h5v4H6zM16 3h5v4h-5zM11 7h5v4h-5zM6 11h5v4H6zM16 11h5v4h-5z"/></svg><span><b>¡A correr!</b><small>Pistas y contrarreloj</small></span></button>
-<button id="ir-online" class="grande naranja"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 11a4 4 0 100-8 4 4 0 000 8zm9 1a3 3 0 100-6 3 3 0 000 6zM1 21v-3c0-3 4-5 7-5s7 2 7 5v3zm15 0v-3c0-2-1-3-2-4 3-1 9 1 9 4v3z"/></svg><span><b>Multijugador</b><small>Salas privadas</small></span></button>
-<button id="ir-garaje" class="grande verde"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l10 6v12h-3v-9H5v9H2V9zM7 14h10v2H7zm0 3h10v4H7z"/></svg><span><b>Garaje</b><small>Elige tu carro</small></span></button>
+<div class="rejilla">
+<button id="ir-online" class="grande naranja"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 11a4 4 0 100-8 4 4 0 000 8zm9 1a3 3 0 100-6 3 3 0 000 6zM1 21v-3c0-3 4-5 7-5s7 2 7 5v3zm15 0v-3c0-2-1-3-2-4 3-1 9 1 9 4v3z"/></svg><span><b>Multijugador</b><small>Con amigos</small></span></button>
+<button id="ir-garaje" class="grande verde"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l10 6v12h-3v-9H5v9H2V9zM7 14h10v2H7zm0 3h10v4H7z"/></svg><span><b>Garaje</b><small>Tus carros</small></span></button>
 <button id="ir-historia" class="grande morado"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h7v16H4zm9 0h7v16h-7z"/></svg><span><b>Modo historia</b><small>Campaña</small></span></button>
-<button id="ir-config" class="grande azul"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.700V10.300l2.600-.500.700-1.600L3.800 6l2.400-2.400 2.200 1.500 1.600-.700zM12 8.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z"/></svg><span><b>Configuraciones</b><small>Cuenta y gráficos</small></span></button>
 <button id="ver-tiempos" class="grande oro"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h12v2h4v3c0 3-2 5-4.500 5.200A6 6 0 0113 15.900V19h4v3H7v-3h4v-3.100a6 6 0 01-4.500-3.700C4 12 2 10 2 7V4h4zm0 4H4v1c0 1.500.8 2.6 2 3zm12 0v4c1.200-.4 2-1.500 2-3V6z"/></svg><span><b>Tops</b><small>Los mejores tiempos</small></span></button>
-<span id="version">v5</span></div>
+</div>
+<button id="ir-config" class="grande azul"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.700V10.300l2.600-.500.700-1.600L3.800 6l2.400-2.400 2.200 1.500 1.600-.700zM12 8.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z"/></svg><span><b>Configuraciones</b><small>Cuenta y gráficos</small></span></button>
+<span id="version">v6</span></div>
 <div id="correr" class="panel lateral" hidden><h1>¡A correr!</h1><p id="record"></p>
 <div class="pistas" id="pistas"></div><p id="pista-desc"></p>
 <div class="fila"><button id="libre">Libre</button><button id="una-vuelta">Crono 1 vuelta</button><button id="contrarreloj">Crono 3 vueltas</button></div>

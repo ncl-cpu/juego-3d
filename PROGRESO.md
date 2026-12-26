@@ -59,6 +59,12 @@ Pedido a partir de un video de rallyvendetta.com: parecido en estilo, con botone
 - Límite del plan gratis: ~100 mensajes/s y 2 M/mes. El ritmo baja con más pilotos (2: 10/s … 5: 3/s); varias salas a la vez pueden saturarlo.
 - **Sin probar contra el Supabase real** ni en celulares (la sesión no puede conectar a supabase.co). Sala pública: no hecha.
 
+## v6 (2026-12-26): menú y rendimiento
+- Menú: ¡A correr! grande, rejilla 2x2 (Multijugador, Garaje, Modo historia, Tops) y Configuraciones pequeño.
+- Calidad `media` (celulares) sin postproceso ni reflejo: 251→158 draw calls, 192k→120k triángulos en Ciudad.
+- Máximo 60 FPS en pantallas de 90/120 Hz; si va a menos de 24 FPS 3 s seguidos baja sola un nivel (salvo que el jugador haya elegido calidad).
+- Pruebas: physics, controles, salas, modos, online y browser sin fallos. FPS en celular real sin medir.
+
 ## Decisiones
 - Etiqueta de versión en el menú: v5 (garaje y Supra).
 - Dos contrarrelojes (1 y 3 vueltas) y pantalla de Tiempos con los 5 mejores de cada una (`r34.tiempos` en el navegador). Solo se guardan carreras con todas las vueltas válidas.
