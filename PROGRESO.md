@@ -46,6 +46,13 @@ Pedido a partir de un video de rallyvendetta.com: parecido en estilo, con botone
 - Archivos nuevos: `src/pace.js`, `test/controles.mjs`. `CLAUDE.md` lo subió el dueño.
 - Errores resueltos: el dedo se quedaba "pegado" a la primera flecha; la segunda tanda de cambios estaba sin subir.
 
+## Garaje, Supra y Modo historia (2026-12-26)
+- Menú: ¡A correr!, Garaje, Modo historia ("¡Próximamente!"), Configuraciones, Tops.
+- Garaje: Skyline R34 y Supra MK4 (misma física); 4 huecos negros bloqueados (el dueño mandará esos carros después). Elección en `r34.coche`.
+- Supra: modelo del dueño simplificado de 465k a ~53k triángulos con `tools/supra.py` (`src/supra.js`, `src/supra-data.js`). Licencia CC BY-NC-SA 4.0: mantener la atribución y no usar con fines comerciales. Sus materiales se llaman `CSR2_*`: podría tener piezas sacadas del juego CSR Racing 2.
+- Pruebas: physics, controles, modos, online y browser sin fallos. Sin probar en celular real.
+- Audio v2 del dueño (`cubadrift_sonido_v2.wav`): integración a medias, **no publicada** (quedó en un stash local de una sesión en la nube; si se perdió, pedir el archivo y rehacer).
+
 ## Decisiones
 - Etiqueta de versión en el menú: v4.
 - Dos contrarrelojes (1 y 3 vueltas) y pantalla de Tiempos con los 5 mejores de cada una (`r34.tiempos` en el navegador). Solo se guardan carreras con todas las vueltas válidas.

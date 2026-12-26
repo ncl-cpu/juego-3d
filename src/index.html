@@ -41,6 +41,15 @@ button.sel{background:var(--oro);color:var(--vino);border-bottom-color:#a5760a}
 .azul{--c1:#2a72e8;--c2:#0b3a8a;--sombra:#05204f;animation-delay:.08s}
 .oro{--c1:#ffd654;--c2:#e09a10;--sombra:#7a5205;color:var(--vino);animation-delay:.16s}
 @keyframes entra{from{opacity:0;translate:-60px 0}}
+.verde{--c1:#2fbf6b;--c2:#0f6b39;--sombra:#063b1f}.morado{--c1:#8b5cf6;--c2:#4c1d95;--sombra:#2b0f5c}
+#menu{gap:4px}#menu .grande{padding:7px 14px;margin-bottom:3px}#menu .grande b{font-size:clamp(19px,3vw,25px)}#menu .grande svg{width:26px;height:26px}
+@media (max-height:500px){#menu .grande small{display:none}#menu h1{font-size:24px}}
+@media (max-height:340px){#menu .grande{padding:4px 14px}.carro{min-height:56px}}
+.carros{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.carro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:74px;padding:6px 4px;border-radius:5px;font-size:15px}
+.carro b{font-weight:400;font-family:var(--titulo);text-transform:uppercase}.carro small{font:600 11px system-ui,sans-serif;text-transform:none}
+.bloqueado{background:#000a;border:1px solid #ffffff22;color:#ffffff80}.bloqueado svg{width:80%;filter:drop-shadow(0 0 3px #ffffff40)}
+.pronto{font:400 clamp(34px,9vw,70px) var(--titulo);font-style:italic;text-transform:uppercase;color:var(--oro);text-shadow:3px 3px 0 var(--rojo);animation:latido 1.4s infinite}
 #record{font-size:13px;color:var(--oro)}
 .pistas{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .pistas button{padding:4px 2px;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -124,6 +133,8 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 <div id="portada" class="panel"><h1>CUBADRIFT <span class="cu">🇨🇺</span></h1><button id="empezar">Pulsa para empezar</button></div>
 <div id="menu" class="panel lateral" hidden><h1>CUBADRIFT <span class="cu">🇨🇺</span></h1><p id="piloto"></p>
 <button id="ir-correr" class="grande roja"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 2h2v20H3zM6 3h5v4H6zM16 3h5v4h-5zM11 7h5v4h-5zM6 11h5v4H6zM16 11h5v4h-5z"/></svg><span><b>¡A correr!</b><small>Pistas y contrarreloj</small></span></button>
+<button id="ir-garaje" class="grande verde"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l10 6v12h-3v-9H5v9H2V9zM7 14h10v2H7zm0 3h10v4H7z"/></svg><span><b>Garaje</b><small>Elige tu carro</small></span></button>
+<button id="ir-historia" class="grande morado"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h7v16H4zm9 0h7v16h-7z"/></svg><span><b>Modo historia</b><small>Campaña</small></span></button>
 <button id="ir-config" class="grande azul"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.700V10.300l2.600-.500.700-1.600L3.800 6l2.400-2.400 2.200 1.500 1.600-.700zM12 8.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z"/></svg><span><b>Configuraciones</b><small>Cuenta y gráficos</small></span></button>
 <button id="ver-tiempos" class="grande oro"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h12v2h4v3c0 3-2 5-4.500 5.200A6 6 0 0113 15.900V19h4v3H7v-3h4v-3.100a6 6 0 01-4.500-3.700C4 12 2 10 2 7V4h4zm0 4H4v1c0 1.500.8 2.6 2 3zm12 0v4c1.200-.4 2-1.500 2-3V6z"/></svg><span><b>Tops</b><small>Los mejores tiempos</small></span></button>
 <span id="version">v4</span></div>
@@ -131,6 +142,9 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 <div class="pistas" id="pistas"></div><p id="pista-desc"></p>
 <div class="fila"><button id="libre">Libre</button><button id="una-vuelta">Crono 1 vuelta</button><button id="contrarreloj">Crono 3 vueltas</button></div>
 <button id="volver-correr" class="sec volver">‹ Volver</button></div>
+<div id="garaje" class="panel lateral" hidden><h1>Garaje</h1><div class="carros"><button class="carro sec" data-coche="r34"><b>Skyline R34</b><small></small></button><button class="carro sec" data-coche="supra"><b>Supra MK4</b><small></small></button><div class="carro bloqueado"><svg viewBox="0 0 120 50"><path fill="#000" d="M6 34q0-9 14-11l18-3q14-12 30-12 16 0 28 13l14 4q6 2 6 9v4h-10a10 10 0 00-20 0H42a10 10 0 00-20 0H6z"/><circle cx="32" cy="39" r="8" fill="#000"/><circle cx="96" cy="39" r="8" fill="#000"/></svg><b>???</b><small>🔒 Bloqueado</small></div><div class="carro bloqueado"><svg viewBox="0 0 120 50"><path fill="#000" d="M6 34q0-9 14-11l18-3q14-12 30-12 16 0 28 13l14 4q6 2 6 9v4h-10a10 10 0 00-20 0H42a10 10 0 00-20 0H6z"/><circle cx="32" cy="39" r="8" fill="#000"/><circle cx="96" cy="39" r="8" fill="#000"/></svg><b>???</b><small>🔒 Bloqueado</small></div><div class="carro bloqueado"><svg viewBox="0 0 120 50"><path fill="#000" d="M6 34q0-9 14-11l18-3q14-12 30-12 16 0 28 13l14 4q6 2 6 9v4h-10a10 10 0 00-20 0H42a10 10 0 00-20 0H6z"/><circle cx="32" cy="39" r="8" fill="#000"/><circle cx="96" cy="39" r="8" fill="#000"/></svg><b>???</b><small>🔒 Bloqueado</small></div><div class="carro bloqueado"><svg viewBox="0 0 120 50"><path fill="#000" d="M6 34q0-9 14-11l18-3q14-12 30-12 16 0 28 13l14 4q6 2 6 9v4h-10a10 10 0 00-20 0H42a10 10 0 00-20 0H6z"/><circle cx="32" cy="39" r="8" fill="#000"/><circle cx="96" cy="39" r="8" fill="#000"/></svg><b>???</b><small>🔒 Bloqueado</small></div></div>
+<button id="volver-garaje" class="sec volver">‹ Volver</button></div>
+<div id="historia" class="panel" hidden><h1>Modo historia</h1><p class="pronto">¡Próximamente!</p><button id="volver-historia" class="sec volver">‹ Volver</button></div>
 <div id="config" class="panel lateral" hidden><h1>Configuraciones</h1>
 <h2>Cuenta</h2><button id="ver-cuenta">Entrar o crear cuenta</button>
 <h2>Gráficos y sonido</h2><div class="par"><button id="calidad" class="sec">Calidad</button><button id="sonido" class="sec">Sonido: sí</button><button id="pantalla" class="sec">Pantalla completa</button><button id="ver-creditos" class="sec">Créditos</button></div>
@@ -146,7 +160,7 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 <div id="resultados" class="panel" hidden><h1>Resultados</h1><div id="tabla"></div><button id="repetir">Repetir</button><button id="salir2" class="sec">Volver al menú</button></div>
 <div id="creditos" class="panel" hidden><h1>Créditos</h1><p>Creador: <b>maikkols</b></p>
 <a class="enlace" href="https://www.instagram.com/maikkolss?utm_source=qr" target="_blank" rel="noopener noreferrer">Instagram: @maikkolss</a>
-<p class="ayuda">Gráficos con three.js (licencia MIT). Juego de fans, no oficial.</p><button id="cerrar-creditos" class="volver">Volver</button></div>
+<p class="ayuda">Supra: "Toyota Supra MK4 Custom" de blakebella (Sketchfab), CC BY-NC-SA 4.0, simplificado.</p><p class="ayuda">Gráficos con three.js (licencia MIT). Juego de fans, no oficial.</p><button id="cerrar-creditos" class="volver">Volver</button></div>
 <div id="tiempos" class="panel" hidden><h1>Top de tiempos</h1><div class="chips" id="top-pistas"></div>
 <div class="chips"><button id="top-una">1 vuelta</button><button id="top-tres">3 vueltas</button></div>
 <p id="top-estado" class="aviso"></p><ol id="top-lista"></ol><button id="cerrar-tiempos" class="volver">Volver</button></div>

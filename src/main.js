@@ -2,6 +2,7 @@ import * as THREE from '../vendor/three.module.js';
 import {Car,DT,SPEC} from './physics.js';
 import * as T from './track.js';
 import {makeCar} from './car.js';
+import {addSupra} from './supra.js';
 import {makeWorld,THEMES} from './world.js';
 import {online} from './online.js';
 import {makeWater} from './gfx/water.js';
@@ -33,6 +34,14 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.info.autoReset=false;
 const water=makeWater(renderer), post=makePost(renderer);
 const world=makeWorld(scene,water), car=new Car(), model=makeCar(), fx=makeEffects(scene), audio=makeAudio();
 scene.add(model.root);
+// garaje: los dos coches comparten física y solo cambia lo que se ve
+const deR34=[];model.body.traverse(o=>o.isMesh&&deR34.push(o));model.wheels.forEach(w=>w.piv.traverse(o=>o.isMesh&&deR34.push(o)));
+const supra=addSupra(model);
+const COCHES=['r34','supra'];
+let coche=store.get('r34.coche');if(!COCHES.includes(coche))coche='r34';
+function elegirCoche(id){coche=id;store.set('r34.coche',id);
+  for(const m of deR34)m.visible=id==='r34';for(const m of supra.meshes)m.visible=id==='supra';
+  for(const b of document.querySelectorAll('[data-coche]')){const v=b.dataset.coche===id;b.classList.toggle('sel',v);b.querySelector('small').textContent=v?'Seleccionado':'Elegir';}}
 const look3=dressCar(model,scene);
 let dyn=1;
 function resize(){
@@ -136,7 +145,7 @@ function hudNotas(){
   list.forEach((e,i)=>{const el=$('nota').children[i];el.classList.toggle('cerca',!i&&e.d>0&&e.d<35);
     el.lastChild.textContent=e.d?Math.max(10,Math.round(e.d/10)*10)+' m':'¡YA!';});
 }
-const show=id=>{for(const s of ['portada','menu','correr','config','pausa','resultados','creditos','tiempos','cuenta'])$(s).hidden=s!==id;document.body.classList.toggle('escribiendo',id==='cuenta');};
+const show=id=>{for(const s of ['portada','menu','correr','garaje','historia','config','pausa','resultados','creditos','tiempos','cuenta'])$(s).hidden=s!==id;document.body.classList.toggle('escribiendo',id==='cuenta');};
 function refreshMenu(){
   $('record').textContent=best()?'Mejor vuelta: '+fmt(best()):'Aún no hay mejor vuelta';
   $('piloto').textContent=online.user?'Piloto: '+online.user:'';
@@ -301,7 +310,7 @@ function draw(a,dt){
   model.root.position.lerpVectors(prev.p,car.p,a);model.root.quaternion.slerpQuaternions(prev.q,car.q,a);
   car.wheels.forEach((w,i)=>{const m=model.wheels[i];m.piv.position.y=(w.contact?w.comp:0)-SPEC.rest;
     m.piv.rotation.y=w.front?car.steer:0;m.spin.rotation.x=w.spin;});
-  const inp=input();model.tail.emissiveIntensity=inp.brake>0||inp.handbrake?5:1;
+  const inp=input();const luz=inp.brake>0||inp.handbrake?5:1;model.tail.emissiveIntensity=luz;for(const m of supra.tails)m.emissiveIntensity=luz;
   const p=model.root.position;
   tmp.set(0,0,1).applyQuaternion(model.root.quaternion);tmp.y=0;
   if(tmp.lengthSq()>.05){tmp.normalize();if(camSnap)heading.copy(tmp);else heading.lerp(tmp,1-Math.exp(-dt*5)).normalize();}
@@ -386,6 +395,10 @@ function loop(now){
 }
 const click=(id,f)=>$(id).addEventListener('click',e=>{e.currentTarget.blur();f();});
 click('ir-correr',()=>show('correr'));click('volver-correr',()=>show('menu'));
+click('ir-garaje',()=>show('garaje'));click('volver-garaje',()=>show('menu'));
+click('ir-historia',()=>show('historia'));click('volver-historia',()=>show('menu'));
+for(const b of document.querySelectorAll('[data-coche]'))b.addEventListener('click',()=>{b.blur();elegirCoche(b.dataset.coche);});
+elegirCoche(coche);
 click('ir-config',()=>show('config'));click('volver-config',()=>show('menu'));
 click('ver-creditos',()=>show('creditos'));click('cerrar-creditos',()=>show('config'));
 click('libre',()=>start('libre'));click('una-vuelta',()=>start('vuelta'));click('ver-tiempos',()=>{topPista=trackId;verTiempos();});click('cerrar-tiempos',()=>show('menu'));
