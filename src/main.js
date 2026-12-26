@@ -349,6 +349,15 @@ function inclinar(dt){
   b.rotation.z+=(THREE.MathUtils.clamp(lat*.0045,-.065,.065)-b.rotation.z)*k;
   b.rotation.x+=(THREE.MathUtils.clamp(-fr*.0035,-.04,.04)-b.rotation.x)*k;
 }
+let acelerones=900;
+function sonar(dt){
+  const inp=input(),enSalida=countdown>0;
+  // en la salida se puede acelerar en vacío
+  acelerones+=((inp.throttle?6800:1100)-acelerones)*Math.min(1,dt*(inp.throttle?5:3));
+  const w=car.wheels[2],off=Math.abs(T.project(car.p.x,car.p.z,car.hint).lat)>T.HALF+1;
+  audio.update({rpm:enSalida?acelerones:car.rpm,load:inp.throttle,slide:enSalida||!w.contact?0:w.slip,speed:car.v.length(),
+    braking:!enSalida&&inp.brake>0,gear:car.gear,loose:off||world.current.theme.snow||trackId==='bosque'?1:0,ground:car.grounded>0});
+}
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min(.1,Math.max(0,(now-lastT)/1000));lastT=now;
@@ -358,7 +367,7 @@ function loop(now){
     if(salidaT>0){salidaT-=dt;if(salidaT<=0)$('salida').hidden=true;}
     inclinar(dt);}
   else {acc=0;if(state==='menu'){savePrev();fx.update(dt);}}
-  if(state==='play'){const inp=input();audio.update(car.rpm,inp.throttle,car.wheels[2].sliding?car.wheels[2].slip:0,car.v.length(),inp.brake>0,car.gear);}
+  if(state==='play')sonar(dt);
   draw(state==='play'?acc/DT:1,state==='pause'?0:dt);
   if(state!=='menu'){hud();hudNotas();}
   frames++;fpsT+=dt;
