@@ -3,12 +3,13 @@
 Memoria del proyecto. Leer antes de trabajar y actualizar al terminar cada cambio.
 
 ## Estado actual
-Juego jugable y probado. Artifact (privado): https://claude.ai/artifact/1tv8GSuyHYqwLASu4nwpj2
+Juego jugable y probado (v2). Artifact (privado, sigue en v1): https://claude.ai/artifact/1tv8GSuyHYqwLASu4nwpj2
+Web normal: aún sin activar. El repositorio es privado y GitHub Pages no está activado (has_pages=false).
 
 ## Cómo generar y probar
 - `node build.mjs` crea `dist/index.html` (un solo archivo; requiere esbuild).
 - `node test/physics.mjs`, `node test/estres.mjs`, `node test/modos.mjs`, `node test/online.mjs`, `node test/browser.mjs` (requiere Playwright y Chrome; guarda en `capturas/`, carpeta que debe existir).
-- Para actualizar el artifact: publicar `dist/index.html` en la misma URL.
+- El artifact se quedó en v1 (allí no funciona el top online).
 
 ## Web (GitHub Pages)
 - `node build.mjs` copia el juego a `docs/index.html`.
