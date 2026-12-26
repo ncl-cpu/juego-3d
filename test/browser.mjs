@@ -5,7 +5,7 @@ const out=process.env.OUT||'capturas';
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 const errors=[];
 async function open(o){const c=await b.newContext(o),p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-  await p.goto('file://'+process.cwd()+'/dist/index.html');await p.waitForFunction(()=>window.__juego);return p;}
+  await p.goto('file://'+process.cwd()+'/dist/index.html');await p.waitForFunction(()=>window.__juego);await p.evaluate(()=>document.getElementById('empezar').click());return p;}
 const p=await open({viewport:{width:1280,height:720}});
 const wait=ms=>p.waitForTimeout(ms), info=()=>p.evaluate(()=>__juego.info), J=f=>p.evaluate(f), shot=n=>p.screenshot({path:`${out}/${n}.png`});
 const ok=(n,v,x='')=>console.log(v?'OK  ':'FALLA',n,x);
@@ -33,7 +33,7 @@ await J(()=>{const g=__juego,{car:c,T,keys:k}=g;window.__auto=setInterval(()=>{c
 await wait(12000);await shot('10-crono');
 await p.waitForFunction(()=>__juego.info.state==='done',null,{timeout:420000,polling:1000}).catch(()=>{});
 const f=await info();ok('contrarreloj completa',f.state==='done',JSON.stringify(f.lapTimes)+' fps='+f.fps.toFixed(1));await shot('11-resultados');
-await J(()=>clearInterval(window.__auto));const rec=await J(()=>localStorage.getItem('r34.mejorVuelta'));await p.reload();await p.waitForFunction(()=>window.__juego);
+await J(()=>clearInterval(window.__auto));const rec=await J(()=>localStorage.getItem('r34.mejorVuelta'));await p.reload();await p.waitForFunction(()=>window.__juego);await p.click('#empezar');
 ok('récord persiste',!!rec&&await J(()=>localStorage.getItem('r34.mejorVuelta'))===rec,rec);
 await p.click('#libre');await p.click('#bpausa');await p.click('#salir');ok('vuelve al menú',(await info()).state==='menu');
 // mando simulado

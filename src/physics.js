@@ -19,7 +19,7 @@ export class Car {
     this.p.set(c.x,0.62,c.z);this.v.set(0,0,0);this.w.set(0,0,0);
     this.q.setFromAxisAngle(new V(0,1,0),Math.atan2(c.tx,c.tz));
     this.hint=c.i;this.steer=0;this.reverse=false;this.airTime=0;
-    for(const w of this.wheels){w.comp=0;w.spin=0;w.slip=0;w.sliding=false;}
+    for(const w of this.wheels){w.comp=0;w.spin=0;w.slip=0;w.sliding=false;w.water=false;}
   }
   axis(x,y,z){return new V(x,y,z).applyQuaternion(this.q);}
   get speed(){return this.v.dot(this.axis(0,0,1));}
@@ -56,7 +56,7 @@ export class Car {
       const gh=T.heightAt(mount.x,mount.z,this.hint);
       const reach=SPEC.rest+SPEC.wheelR;
       const dist=up.y>0.3?(mount.y-gh)/up.y:1e9;
-      if(dist>reach){w.contact=false;w.comp=0;w.slip=0;w.sliding=false;w.spin+=vf/SPEC.wheelR*dt;continue;}
+      if(dist>reach){w.contact=false;w.water=false;w.comp=0;w.slip=0;w.sliding=false;w.spin+=vf/SPEC.wheelR*dt;continue;}
       w.contact=true;
       const comp=Math.min(reach-dist,SPEC.rest+0.1);
       const hit=mount.clone().addScaledVector(up,-dist);w.hit.copy(hit);
@@ -80,6 +80,9 @@ export class Car {
       if(hb) mu=0.75;
       const q=T.project(hit.x,hit.z,this.hint);
       if(Math.abs(q.lat)>T.HALF+1) mu*=0.72; // escapatoria con menos agarre
+      mu*=T.track.grip;
+      w.water=T.inWater(hit.x,hit.z);
+      if(w.water){mu*=0.7;F.addScaledVector(this.v,-m*0.03);} // el agua frena y resbala
       let Fy=-vy*m*0.25*(w.front?9:10);
       let Fx=0;
       if(!w.front) Fx+=driveForce*0.5;

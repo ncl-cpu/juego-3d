@@ -25,6 +25,8 @@ export function makeAudio(){
     hit(v){if(!ac||v<2)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(110,ac.currentTime);o.frequency.exponentialRampToValueAtTime(30,ac.currentTime+.25);
       g.gain.setValueAtTime(Math.min(.8,v*.07),ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.3);o.connect(g).connect(master);o.start();o.stop(ac.currentTime+.3);},
     beep(f=880){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(g).connect(master);o.start();o.stop(ac.currentTime+.2);},
+    splash(){if(!ac)return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),n=ac.sampleRate*.4,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+      for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);s.buffer=b;f.type='lowpass';f.frequency.value=1800;g.gain.value=.35;s.connect(f).connect(g).connect(master);s.start();},
     suspend(){ac&&ac.suspend();},resume(){ac&&ac.resume();}
   };
 }

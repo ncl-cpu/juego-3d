@@ -7,15 +7,25 @@ Juego jugable y probado. Artifact (privado): https://claude.ai/artifact/1tv8GSuy
 
 ## Cómo generar y probar
 - `node build.mjs` crea `dist/index.html` (un solo archivo; requiere esbuild).
-- `node test/physics.mjs`, `node test/estres.mjs`, `node test/browser.mjs` (requiere Playwright y Chrome; guarda en `capturas/`, carpeta que debe existir).
+- `node test/physics.mjs`, `node test/estres.mjs`, `node test/modos.mjs`, `node test/online.mjs`, `node test/browser.mjs` (requiere Playwright y Chrome; guarda en `capturas/`, carpeta que debe existir).
 - Para actualizar el artifact: publicar `dist/index.html` en la misma URL.
 
 ## Web (GitHub Pages)
 - `node build.mjs` copia el juego a `docs/index.html`.
 - Para activarlo (lo hace el dueño): Settings → Pages → Deploy from a branch → `main` → `/docs`.
 
+## v2 (2026-12-26)
+- 4 pistas elegibles: Ciudad, Bosque (tierra, niebla), Lago (atardecer, lluvia, agua), Nevado (nieve, poco agarre). Se definen en `src/track.js`; el aspecto en `THEMES` de `src/world.js`.
+- Charcos que frenan y resbalan, salpicaduras, llamas del escape, bancos de niebla, lluvia, nieve.
+- Estilo rally (granate, rojo, amarillo), pantalla "Pulsa para empezar". Inspirado en rallyvendetta.com sin usar nada suyo; de esa web solo se pudo ver título, color y descripción. Pedir capturas para acercarlo más.
+- Sin zoom al tocar varias veces (iOS y Android). Probado solo en Chrome emulado.
+- Cuentas (nombre + contraseña, sin correo, sin recuperación) y top 20 mundial por pista y modo en Supabase: proyecto `furia-r34` (`dhgudtfgunmmaqzcljyc`, us-east-1, plan gratis). Esquema en `supabase/esquema.sql`; cliente en `src/online.js`.
+- Limitación: los tiempos los envía el navegador, así que alguien con conocimientos puede falsearlos (solo se rechazan los imposibles).
+- El top online no funciona dentro del artifact (bloquea conexiones externas); sí en la web normal.
+- Los proyectos gratis de Supabase pueden pausarse tras una semana sin uso: se reactivan desde su panel.
+
 ## Decisiones
-- Etiqueta de versión en el menú: v1.
+- Etiqueta de versión en el menú: v2.
 - Dos contrarrelojes (1 y 3 vueltas) y pantalla de Tiempos con los 5 mejores de cada una (`r34.tiempos` en el navegador). Solo se guardan carreras con todas las vueltas válidas.
 - El menú tiene un apartado de créditos (creador: maikkols, con enlace a Instagram).
 - Nombre del juego: Furia R34.
@@ -46,3 +56,4 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 
 ## Historial
 - 2026-12-25: archivo creado; versión estable 1; dos rondas de pulido.
+- 2026-12-26: v2 (pistas, clima y agua, estilo rally, sin zoom, cuentas y top online).

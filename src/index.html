@@ -2,28 +2,53 @@
 <html lang="es"><head><meta charset="utf-8">
 <title>Furia R34</title>
 <meta name="claude:search" content="Furia R34 es un juego de conducción 3D en el navegador con un coupé estilo Skyline GT-R R34. Se puede conducir libre o hacer contrarreloj de una o tres vueltas con tabla de tiempos, derrapar y saltar, con teclado, mando o controles táctiles.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#22060D">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html,body{width:100%;height:100%;overflow:hidden;background:#0b1020;color:#fff;font:16px system-ui,sans-serif;touch-action:none}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{width:100%;height:100%;overflow:hidden;background:#22060d;color:#fff;font:16px system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
 [hidden]{display:none!important}
-#c{position:fixed;inset:0;width:100%;height:100%}
-.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;overflow:auto;padding:12px;background:rgba(6,10,26,.55);z-index:5;touch-action:pan-y}
-h1{font-size:clamp(24px,6vw,48px);font-style:italic;text-shadow:0 3px 0 #1247b8;text-align:center}
-button{font:600 16px system-ui,sans-serif;color:#fff;background:#1247b8;border:2px solid #7fa4ff;border-radius:10px;padding:9px 18px;cursor:pointer}
-.panel button{width:min(300px,90vw);flex:none}
-#menu{align-items:flex-start;padding-left:max(16px,6vw);background:linear-gradient(90deg,#060a1ae6,#060a1a66 45%,#0000 60%)}
-#menu h1,#menu p{width:min(330px,90vw);text-align:center}#menu h1{font-size:clamp(22px,4.5vw,34px);white-space:nowrap}
-@media (max-height:500px){#menu{gap:5px;padding-top:6px}#menu button{padding:5px}#menu .ayuda{display:none}}
-button:focus-visible,button:focus{outline:3px solid #ffd21e}
-a.enlace{display:block;flex:none;width:min(300px,90vw);text-align:center;text-decoration:none;font-weight:600;color:#fff;background:#c13584;border:2px solid #ff9ac8;border-radius:10px;padding:9px 18px;-webkit-touch-callout:default}
-a.enlace:focus{outline:3px solid #ffd21e}
-.opciones{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(330px,90vw);flex:none}.panel .opciones button{width:100%;padding-left:6px;padding-right:6px}.opciones .ancho{grid-column:1/-1}
-@media (max-height:500px){.opciones{gap:5px}}
-#version{position:absolute;right:14px;bottom:10px;font-weight:800;font-size:15px;opacity:.85;text-shadow:0 1px 3px #000}
-.tablas{display:flex;gap:28px;justify-content:center}.tablas h2{font-size:17px;color:#ffd21e;text-align:center}.tablas ol{padding-left:22px;min-width:135px;font-variant-numeric:tabular-nums}.tablas small{opacity:.6}.tablas .vacio{list-style:none;opacity:.7}
-button.sec{background:#1c2340;border-color:#59628a}
-.ayuda{font-size:12px;opacity:.85;text-align:center;max-width:520px}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+:root{--rojo:#e8273c;--oro:#ffc93c;--vino:#22060d;--titulo:Impact,'Arial Narrow','Roboto Condensed',sans-serif-condensed,system-ui}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;overflow:auto;padding:12px;background:rgba(34,6,13,.88);z-index:5;touch-action:pan-y}
+.panel *{touch-action:pan-y}
+h1{font:400 clamp(26px,6vw,46px)/1.05 var(--titulo);font-style:italic;text-transform:uppercase;letter-spacing:1px;text-shadow:3px 3px 0 var(--rojo);text-align:center}
+button{font:400 17px var(--titulo);letter-spacing:.8px;text-transform:uppercase;color:#fff;background:linear-gradient(#f03348,#b8132a);border:0;border-radius:4px;border-bottom:3px solid #6d0716;padding:9px 18px;cursor:pointer}
+button:active{transform:translateY(2px);border-bottom-width:1px}
+.panel>button{width:min(300px,90vw);flex:none}
+button:focus-visible,button:focus,input:focus{outline:3px solid var(--oro)}
+button.sec{background:#ffffff17;border-bottom-color:#0008}
+button.sel{background:var(--oro);color:var(--vino);border-bottom-color:#a5760a}
+#portada{justify-content:flex-end;padding-bottom:12vh;background:linear-gradient(#22060d55,#0000 40%,#22060dee)}
+#portada h1{font-size:clamp(44px,13vw,110px)}
+#empezar{background:none;border:0;font-size:22px;animation:latido 1.4s infinite}
+@keyframes latido{50%{opacity:.35}}
+#menu{align-items:flex-start;justify-content:safe center;gap:7px;padding:8px 12px 8px max(14px,env(safe-area-inset-left));background:linear-gradient(100deg,#22060df2,#22060db0 40%,#22060d00 62%)}
+#menu>*{width:min(370px,100%);flex:none}
+#menu h1{font-size:clamp(28px,5vw,40px);text-align:left}
+#record{font-size:13px;color:var(--oro)}
+.pistas{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.pistas button{padding:4px 2px;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pistas canvas{width:44px;height:44px;pointer-events:none}
+#pista-desc{font-size:12px;opacity:.85}
+.fila{display:grid;gap:5px;grid-template-columns:repeat(3,1fr)}
+.fila button{padding:8px 3px}
+.fila .sec{font-size:14px;padding:6px 3px}
+#version{position:absolute;right:14px;bottom:10px;width:auto!important;font-weight:800;font-size:15px;opacity:.85;text-shadow:0 1px 3px #000}
+a.enlace{display:block;flex:none;width:min(300px,90vw);text-align:center;text-decoration:none;font-weight:600;color:#fff;background:#c13584;border-radius:4px;padding:9px 18px;-webkit-touch-callout:default}
+a.enlace:focus{outline:3px solid var(--oro)}
+.chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;flex:none}.chips button{font-size:14px;padding:5px 12px}
+#top-lista{list-style:none;width:min(380px,92vw);flex:none;font-variant-numeric:tabular-nums}
+#top-lista li{display:flex;gap:10px;padding:4px 10px;background:#ffffff10;margin-bottom:2px;border-radius:3px}
+#top-lista li b{width:28px;color:var(--oro)}#top-lista li span{flex:1;text-align:left}
+#top-lista li.yo{background:var(--rojo)}#top-lista li.vacio{justify-content:center;opacity:.75}
+form{display:flex;flex-direction:column;gap:7px;width:min(320px,90vw);flex:none;align-items:stretch}
+input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2px solid #ffffff40;background:#0006;color:#fff;-webkit-user-select:text;user-select:text}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.aviso{color:var(--oro);text-align:center;font-size:14px;min-height:1.2em}
+.ayuda{font-size:12px;opacity:.8;text-align:center;max-width:520px}
+@media (max-height:500px){#menu{gap:4px}#menu h1{font-size:26px}#menu .ayuda{display:none}.pistas canvas{width:32px;height:32px}.fila button{padding:6px 3px}
+#cuenta{justify-content:flex-start;gap:5px;padding-top:6px}#cuenta h1{font-size:22px}#cuenta input{padding:6px 10px}}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:2;text-shadow:0 1px 3px #000}
 #crono{position:absolute;left:12px;top:10px}#tiempo{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
 #mapa{position:absolute;right:8px;top:52px;width:110px;height:110px;opacity:.85}
@@ -35,19 +60,22 @@ button.sec{background:#1c2340;border-color:#59628a}
 #stats{position:absolute;left:12px;bottom:4px;font-size:11px}
 #tactil{position:fixed;inset:0;pointer-events:none;z-index:3}
 .tb{position:absolute;pointer-events:auto;touch-action:none;width:clamp(64px,19vh,96px);height:clamp(64px,19vh,96px);border-radius:50%;background:#0006;border:2px solid #fff9;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;padding:0}
-.tb.on{background:#1247b8dd}
+.tb.on{background:#e8273cdd}
 [data-k=izq]{left:16px;bottom:20px}[data-k=der]{left:calc(32px + clamp(64px,19vh,96px));bottom:20px}
 [data-k=gas]{right:16px;bottom:20px}[data-k=freno]{right:calc(30px + clamp(64px,19vh,96px));bottom:20px;font-size:15px}
 [data-k=mano]{right:16px;bottom:calc(34px + clamp(64px,19vh,96px));font-size:15px}
 @media (pointer:coarse){#velbox{right:50%;transform:translateX(50%);text-align:center;bottom:6px}#rpmbox{margin:auto}#vel{font-size:36px}#mapa{width:84px;height:84px}#msg{font-size:20px}}
-#girar{position:fixed;inset:0;background:#0b1020;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:22px;flex-direction:column;gap:14px}
-@media (orientation:portrait) and (pointer:coarse){#girar{display:flex}}
+#girar{position:fixed;inset:0;background:#22060d;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:22px;flex-direction:column;gap:14px}
+@media (orientation:portrait) and (pointer:coarse){body:not(.escribiendo) #girar{display:flex}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="menu" class="panel"><h1>FURIA R34</h1><p id="record"></p>
-<div class="opciones"><button id="libre" class="ancho">Modo libre</button><button id="una-vuelta" class="ancho">Contrarreloj: 1 vuelta</button><button id="contrarreloj" class="ancho">Contrarreloj: 3 vueltas</button>
-<button id="ver-tiempos" class="sec">Tiempos</button><button id="ver-creditos" class="sec">Créditos</button><button id="calidad" class="sec">Calidad</button><button id="sonido" class="sec">Sonido: sí</button><button id="pantalla" class="sec ancho">Pantalla completa</button></div>
-<p class="ayuda">Teclado: WASD o flechas, Espacio freno de mano, R reiniciar, C cámara, Esc pausa. Mando: gatillos, stick izquierdo, A freno de mano, Y reiniciar, X cámara, Start pausa.</p><span id="version">v1</span></div>
+<div id="portada" class="panel"><h1>FURIA R34</h1><button id="empezar">Pulsa para empezar</button></div>
+<div id="menu" class="panel" hidden><h1>FURIA R34</h1><p id="record"></p>
+<div class="pistas" id="pistas"></div><p id="pista-desc"></p>
+<div class="fila"><button id="libre">Libre</button><button id="una-vuelta">Crono 1 vuelta</button><button id="contrarreloj">Crono 3 vueltas</button></div>
+<div class="fila"><button id="ver-tiempos" class="sec">Top mundial</button><button id="ver-cuenta" class="sec">Cuenta</button><button id="ver-creditos" class="sec">Créditos</button>
+<button id="calidad" class="sec">Calidad</button><button id="sonido" class="sec">Sonido: sí</button><button id="pantalla" class="sec">Pantalla completa</button></div>
+<p class="ayuda">Teclado: WASD o flechas, Espacio freno de mano, R reiniciar, C cámara, Esc pausa. Mando: gatillos, stick izquierdo, A freno de mano, Y reiniciar, X cámara, Start pausa.</p><span id="version">v2</span></div>
 <div id="hud" hidden><div id="crono"><div id="vuelta"></div><div id="tiempo"></div><div id="mejor"></div></div>
 <div id="puntos"></div><div id="msg"></div><canvas id="mapa" width="120" height="120"></canvas>
 <div id="velbox"><span id="vel">0</span> km/h · <b id="marcha">1</b><div id="rpmbox"><div id="rpm"></div></div></div>
@@ -59,7 +87,15 @@ button.sec{background:#1c2340;border-color:#59628a}
 <div id="creditos" class="panel" hidden><h1>Créditos</h1><p>Creador: <b>maikkols</b></p>
 <a class="enlace" href="https://www.instagram.com/maikkolss?utm_source=qr" target="_blank" rel="noopener noreferrer">Instagram: @maikkolss</a>
 <p class="ayuda">Gráficos con three.js (licencia MIT). Juego de fans, no oficial.</p><button id="cerrar-creditos">Volver</button></div>
-<div id="tiempos" class="panel" hidden><h1>Tiempos</h1><div class="tablas"><div><h2>1 vuelta</h2><ol id="t-una"></ol></div><div><h2>3 vueltas</h2><ol id="t-tres"></ol></div></div><p id="t-vuelta" class="ayuda"></p><button id="cerrar-tiempos">Volver</button></div>
+<div id="tiempos" class="panel" hidden><h1>Top de tiempos</h1><div class="chips" id="top-pistas"></div>
+<div class="chips"><button id="top-una">1 vuelta</button><button id="top-tres">3 vueltas</button></div>
+<p id="top-estado" class="aviso"></p><ol id="top-lista"></ol><button id="cerrar-tiempos">Volver</button></div>
+<div id="cuenta" class="panel" hidden><h1>Cuenta</h1>
+<form id="form-cuenta" autocomplete="on"><input id="nombre" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16" placeholder="Nombre de piloto">
+<input id="clave" name="password" type="password" autocomplete="current-password" maxlength="72" placeholder="Contraseña (mínimo 6)">
+<div class="par"><button id="entrar" type="submit">Entrar</button><button id="registrar" type="button">Crear cuenta</button></div></form>
+<p id="cuenta-estado" class="aviso"></p><button id="cerrar-sesion" class="sec" hidden>Cerrar sesión</button>
+<p class="ayuda" id="cuenta-ayuda">Apunta tu contraseña: no hay forma de recuperarla. No uses la de otras webs.</p><button id="cerrar-cuenta" class="sec">Volver</button></div>
 <div id="girar"><div style="font-size:60px">📱↻</div>Gira el teléfono a horizontal para jugar</div>
 <div id="error" class="panel" hidden><p>Tu navegador no permite WebGL2. Prueba con otro navegador o activa la aceleración por hardware.</p></div>
 <!--SCRIPT-->

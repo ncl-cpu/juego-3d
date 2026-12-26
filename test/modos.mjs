@@ -11,11 +11,11 @@ for(const [n,o] of [['chico',devices['iPhone SE landscape']],['pc',{viewport:{wi
   const hit=s=>o.hasTouch?p.tap(s):p.click(s), J=f=>p.evaluate(f), info=()=>J(()=>__juego.info), txt=s=>p.textContent(s);
   const tabla=()=>J(()=>JSON.parse(localStorage.getItem('r34.tiempos')||'{"una":[],"tres":[]}'));
   const correr=()=>J(()=>__juego.avanzar(400,window.__pilot));
-  await p.goto('file://'+process.cwd()+'/dist/index.html');await p.waitForFunction(()=>window.__juego);await p.waitForTimeout(1200);
+  await p.route('**/rest/v1/rpc/*',r=>r.abort());await p.goto('file://'+process.cwd()+'/dist/index.html');await p.waitForFunction(()=>window.__juego);await p.click('#empezar');await p.waitForTimeout(1200);
   ok(n+' menú cabe',await J(()=>{const m=document.getElementById('menu');return m.scrollHeight<=m.clientHeight;}));
-  ok(n+' v1 visible',await p.isVisible('#version')&&await txt('#version')==='v1');
+  ok(n+' v2 visible',await p.isVisible('#version')&&await txt('#version')==='v2');
   await p.screenshot({path:`/tmp/v-${n}-menu.png`});
-  await hit('#ver-tiempos');ok(n+' tiempos vacío',await p.isVisible('#tiempos')&&(await txt('#t-una')).includes('Sin tiempos'));await hit('#cerrar-tiempos');ok(n+' vuelve',await p.isVisible('#menu'));
+  await hit('#ver-tiempos');ok(n+' tiempos vacío',await p.isVisible('#tiempos')&&(await txt('#top-lista')).includes('Sin tiempos'));await hit('#cerrar-tiempos');ok(n+' vuelve',await p.isVisible('#menu'));
   await hit('#una-vuelta');await J(piloto);ok(n+' modo una vuelta',(await info()).mode==='vuelta');
   await correr();let f=await info();ok(n+' termina en 1 vuelta',f.state==='done'&&f.lapTimes.length===1,JSON.stringify(f.lapTimes));
   ok(n+' guarda el tiempo',(await tabla()).una.length===1);await p.screenshot({path:`/tmp/v-${n}-resultado.png`});
@@ -27,8 +27,8 @@ for(const [n,o] of [['chico',devices['iPhone SE landscape']],['pc',{viewport:{wi
     await correr();ok('vuelta no válida no se guarda',(await info()).state==='done'&&(await tabla()).una.length===2&&(await txt('#tabla')).includes('No se guarda'));
     await hit('#salir2');await hit('#contrarreloj');await correr();f=await info();ok('3 vueltas completa',f.state==='done'&&f.lapTimes.length===3,f.lapTimes.map(l=>l.t.toFixed(1)).join(' '));
     ok('guarda total de 3',(await tabla()).tres.length===1);
-    await hit('#salir2');await p.reload();await p.waitForFunction(()=>window.__juego);await p.waitForTimeout(800);
-    await hit('#ver-tiempos');ok('tiempos persisten',(await p.locator('#t-una li').count())===2&&(await p.locator('#t-tres li').count())===1);
+    await hit('#salir2');await p.reload();await p.waitForFunction(()=>window.__juego);await p.click('#empezar');await p.waitForTimeout(800);
+    await hit('#ver-tiempos');const n1=await p.locator('#top-lista li').count();await hit('#top-tres');await p.waitForTimeout(400);ok('tiempos persisten',n1===2&&(await p.locator('#top-lista li').count())===1);
     await p.screenshot({path:`/tmp/v-pc-tiempos.png`});await p.keyboard.press('Escape');ok('Esc cierra tiempos',await p.isVisible('#menu'));
     await hit('#libre');ok('libre sigue sin reloj',(await info()).mode==='libre'&&!(await p.isVisible('#crono')));
   }
