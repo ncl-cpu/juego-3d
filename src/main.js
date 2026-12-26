@@ -3,7 +3,7 @@ import {Car,DT,SPEC} from './physics.js';
 import * as T from './track.js';
 import {makeCar} from './car.js';
 import {addSupra} from './supra.js';
-import {makeCarrera} from './online-carrera.js';
+import {makeMisiones} from './misiones.js';
 import {makeWorld,THEMES} from './world.js';
 import {online} from './online.js';
 import {makeWater} from './gfx/water.js';
@@ -84,7 +84,12 @@ let score=0, combo=0, comboT=0, stuck=0, msgT=0, wasAir=0, progress=0;
 const sufijo=()=>trackId==='ciudad'?'':':'+trackId;
 const best=()=>{const v=parseFloat(store.get('r34.mejorVuelta'+sufijo()));return v>0?v:null;};
 // modos con reloj: 'vuelta' (una sola) y 'crono' (tres)
-const timed=()=>mode!=='libre', laps=()=>mode==='crono'?3:1;
+const timed=()=>mode!=='libre', laps=()=>mode==='vuelta'?1:3;
+const misiones=makeMisiones(()=>online.user,m=>{audio.beep(1320);message(`¡Misión cumplida! +$${m.premio}`,2.5);});
+function verMisiones(){show('misiones');$('dinero').textContent='$'+misiones.dinero;
+  $('lista-misiones').innerHTML=misiones.lista().map(m=>`<li><span>${m.titulo}${m.unica?'':' · nivel '+m.nivel}</span><b>${m.hecha?'✓':'$'+m.premio}</b><i><u style="width:${Math.min(100,m.av/m.meta*100)}%"></u></i><small>${m.hecha?'Completada':m.av+' / '+m.meta+' '+m.unidad}</small></li>`).join('');}
+// sin cuenta no se corre: se pide y, al entrar, arranca lo que se eligió
+let pendiente=null;
 // tabla local: los 5 mejores de cada modo en cada pista (copia sin conexión)
 const tiempos=(suf=sufijo())=>{let v;try{v=JSON.parse(store.get('r34.tiempos'+suf));}catch{}
   const lim=a=>(Array.isArray(a)?a:[]).filter(e=>e&&e.t>0).slice(0,5);return {una:lim(v?.una),tres:lim(v?.tres)};};
@@ -114,7 +119,8 @@ async function acceder(fn){
   if(entrando)return;const n=$('nombre').value.trim(),c=$('clave').value;
   if(!n||!c){$('cuenta-estado').textContent='Escribe nombre y contraseña';return;}
   entrando=true;$('cuenta-estado').textContent='Conectando…';
-  try{await online[fn](n,c);$('clave').value='';document.activeElement?.blur();verCuenta();refreshMenu();}
+  try{await online[fn](n,c);$('clave').value='';document.activeElement?.blur();refreshMenu();
+    if(pendiente){const m=pendiente;pendiente=null;start(m);}else verCuenta();}
   catch(e){$('cuenta-estado').textContent=e.message;}
   entrando=false;
 }
@@ -147,10 +153,10 @@ function hudNotas(){
   list.forEach((e,i)=>{const el=$('nota').children[i];el.classList.toggle('cerca',!i&&e.d>0&&e.d<35);
     el.lastChild.textContent=e.d?Math.max(10,Math.round(e.d/10)*10)+' m':'¡YA!';});
 }
-const show=id=>{for(const s of ['portada','menu','online','correr','garaje','historia','config','pausa','resultados','creditos','tiempos','cuenta'])$(s).hidden=s!==id;document.body.classList.toggle('escribiendo',id==='cuenta'||id==='online');};
+const show=id=>{for(const s of ['portada','menu','misiones','correr','garaje','historia','config','pausa','resultados','creditos','tiempos','cuenta'])$(s).hidden=s!==id;document.body.classList.toggle('escribiendo',id==='cuenta');};
 function refreshMenu(){
   $('record').textContent=best()?'Mejor vuelta: '+fmt(best()):'Aún no hay mejor vuelta';
-  $('piloto').textContent=online.user?'Piloto: '+online.user:'';
+  $('piloto').textContent=online.user?'Piloto: '+online.user+' · $'+misiones.dinero:'';
   $('ver-cuenta').textContent=online.user?'Cuenta de '+online.user:'Entrar o crear cuenta';
 }
 const prev={p:new THREE.Vector3(),q:new THREE.Quaternion()};
@@ -158,26 +164,24 @@ const savePrev=()=>{prev.p.copy(car.p);prev.q.copy(car.q);};
 function placeCar(s){car.reset(s);savePrev();lastS=T.project(car.p.x,car.p.z).s;camSnap=true;}
 let camSnap=true;
 function start(m){
+  if(!online.user){pendiente=m;verCuenta();$('cuenta-estado').textContent='Crea una cuenta para echar tu primera carrera';return;}
   mode=m;state='play';show(null);$('hud').hidden=false;$('tactil').hidden=!touch;
   audio.init();fx.clear();placeCar(T.LENGTH-10);
   time=0;lapStart=0;lap=1;nextCp=0;lapTimes=[];valid=true;score=0;combo=0;progress=0;
   countdown=timed()?3:0;$('salida').hidden=true;salidaT=0;notaKey='';$('nota').innerHTML='';
   if(timed()){$('msg').textContent='';msgT=0;salida(3);audio.beep(660);}else message('Modo libre: ¡a conducir!',2.5);
-  $('crono').hidden=!timed();clearKeys();$('repetir').textContent=m==='sala'?'Volver a la sala':'Repetir';$('reiniciar').hidden=m==='sala';
+  $('crono').hidden=!timed();clearKeys();
 }
-function toMenu(){if(mode==='sala')sala.salir();model.body.rotation.set(0,0,0);state='menu';show('menu');$('hud').hidden=true;$('tactil').hidden=true;refreshMenu();audio.suspend();clearKeys();fx.clear();placeCar(T.LENGTH-12);}
+function toMenu(){misiones.guardar();model.body.rotation.set(0,0,0);state='menu';show('menu');$('hud').hidden=true;$('tactil').hidden=true;refreshMenu();audio.suspend();clearKeys();fx.clear();placeCar(T.LENGTH-12);}
 function pause(){if(state!=='play')return;state='pause';show('pausa');$('tactil').hidden=true;audio.suspend();clearKeys();}
 function resume(){if(state!=='pause')return;state='play';show(null);$('tactil').hidden=!touch;audio.resume();}
 // reinicio: al centro de la pista en el punto actual (en contrarreloj no salta checkpoints)
 function resetCar(){if(state!=='play'||countdown>0)return;placeCar(T.project(car.p.x,car.p.z,car.hint).s);combo=0;comboT=0;stuck=0;message('Coche reiniciado',1);}
 function finish(){
-  state='done';$('tactil').hidden=true;$('hud').hidden=true;audio.suspend();
+  state='done';if(mode==='crono'&&lapTimes.every(l=>l.ok))misiones.sumar('carreras',1);misiones.guardar();$('tactil').hidden=true;$('hud').hidden=true;audio.suspend();
   const total=lapTimes.reduce((a,l)=>a+l.t,0), ok=lapTimes.filter(l=>l.ok).map(l=>l.t);
   $('msg').textContent='';msgT=0;
   const limpia=lapTimes.every(l=>l.ok);
-  if(mode==='sala'){
-    $('tabla').innerHTML=`<div id="sala-tiempos"></div>${limpia?'':'<p>Vuelta no válida</p>'}<p class="aviso" id="res-online"></p>`;
-    show('resultados');sala.terminar(limpia?total:null);return;}
   const puesto=!limpia?0:guardar(mode==='vuelta'?'una':'tres',total);
   const aviso=!limpia?'No se guarda: hubo una vuelta no válida':puesto===1?'¡Nuevo récord!':puesto?`Puesto ${puesto} en tu tabla`:'No entra en tu top 5';
   $('tabla').innerHTML=(mode==='vuelta'
@@ -254,11 +258,13 @@ function rules(inp){
   let d=s-lastS;if(d>L/2)d-=L;if(d<-L/2)d+=L;
   const crossed=at=>{let a=(at-lastS+L)%L;return d>0&&a<=d&&a>0;};
   progress+=d;
+  if(d>0&&d<5)misiones.sumar('metros',d);
+  misiones.sumar('velocidad',Math.floor(car.speed*3.6));
   if(timed()){
     if(nextCp<4&&crossed(T.CHECKPOINTS[nextCp])){nextCp++;audio.beep(660);message(`Checkpoint ${nextCp}/4`,1);}
     else if(crossed(0)){
       if(nextCp===4){
-        const t=time-lapStart;lapTimes.push({t,ok:valid});
+        const t=time-lapStart;lapTimes.push({t,ok:valid});if(valid)misiones.sumar('vueltas',1);
         const rec=valid&&(!best()||t<best());if(rec)store.set('r34.mejorVuelta'+sufijo(),String(t));
         message(rec?'¡Nuevo récord! '+fmt(t):'Vuelta: '+fmt(t),2.5);audio.beep(rec?1320:880);
         lapStart=time;nextCp=0;valid=true;progress=0;
@@ -276,9 +282,9 @@ function rules(inp){
   const ang=sp>8?Math.asin(Math.min(1,side/sp)):0;
   if(car.grounded>=3&&ang>.22&&car.speed>0){combo+=DT*sp*ang*12;comboT=1;}
   if(car.airTime>.25){combo+=DT*200;comboT=.6;wasAir=car.airTime;}
-  else if(wasAir&&car.grounded>=3){message(`¡Salto! ${wasAir.toFixed(1)} s`,1.5);wasAir=0;}
+  else if(wasAir&&car.grounded>=3){message(`¡Salto! ${wasAir.toFixed(1)} s`,1.5);misiones.sumar('saltos',1);wasAir=0;}
   if(car.impact>5){combo=0;comboT=0;}
-  if(combo>0){comboT-=DT;if(comboT<=0){score+=combo;combo=0;}}
+  if(combo>0){comboT-=DT;if(comboT<=0){score+=combo;misiones.sumar('derrape',Math.round(combo));combo=0;}}
   // atascado o volcado
   const bad=car.upY<.35||((inp.throttle>.5||inp.brake>.5)&&sp<.8);
   stuck=bad?stuck+DT:0;
@@ -391,7 +397,6 @@ function loop(now){
     inclinar(dt);}
   else {acc=0;if(state==='menu'){savePrev();fx.update(dt);}}
   if(state==='play')sonar(dt);
-  sala.paso(dt,car,lapTimes.length?T.LENGTH*2:nextCp===0&&lastS>T.LENGTH/2?lastS-T.LENGTH:lastS);
   draw(state==='play'?acc/DT:1,state==='pause'?0:dt);
   if(state!=='menu'){hud();hudNotas();}
   frames++;fpsT+=dt;
@@ -417,7 +422,7 @@ click('ver-creditos',()=>show('creditos'));click('cerrar-creditos',()=>show('con
 click('libre',()=>start('libre'));click('una-vuelta',()=>start('vuelta'));click('ver-tiempos',()=>{topPista=trackId;verTiempos();});click('cerrar-tiempos',()=>show('menu'));
 click('empezar',()=>{audio.init();show('menu');});
 click('top-una',()=>{topModo='una';verTiempos();});click('top-tres',()=>{topModo='tres';verTiempos();});
-click('ver-cuenta',verCuenta);click('cerrar-cuenta',()=>{show('config');refreshMenu();});
+click('ver-cuenta',verCuenta);click('cerrar-cuenta',()=>{show(pendiente?'correr':'config');pendiente=null;refreshMenu();});
 $('form-cuenta').addEventListener('submit',e=>{e.preventDefault();acceder('login');});click('registrar',()=>acceder('register'));
 click('cerrar-sesion',async()=>{await online.logout();verCuenta();refreshMenu();});
 // ---- sin zoom al tocar varias veces (iOS ignora user-scalable=no) ----
@@ -435,26 +440,11 @@ const elegir=()=>{store.set('r34.calidadManual','1');cycle();};
 click('calidad',elegir);click('calidad2',elegir);
 click('sonido',()=>{$('sonido').textContent='Sonido: '+(audio.toggle()?'sí':'no');});
 click('seguir',resume);click('salir',toMenu);click('salir2',toMenu);
-click('ir-online',()=>{show('online');sala.pintar();});click('volver-online',()=>{sala.salir();show('menu');});click('repetir',()=>{if(mode!=='sala')return start(mode);
-  state='menu';$('hud').hidden=true;placeCar(T.LENGTH-12);show('online');sala.pintar();});click('reiniciar',()=>start(mode));
+click('ir-misiones',verMisiones);click('volver-misiones',()=>{show('menu');refreshMenu();});click('repetir',()=>start(mode));click('reiniciar',()=>start(mode));
 click('bpausa',pause);click('bcam',nextCam);click('breset',resetCar);
 click('bstats',()=>{$('stats').hidden=!$('stats').hidden;});
 click('pantalla',()=>{const p=document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.();p?.catch?.(()=>{});});
 if(!document.fullscreenEnabled)$('pantalla').hidden=true;
-// copia visual del coche para los demás pilotos de la sala
-function copiaCoche(id){
-  const o=model.root.clone(true),a=[],b=[];model.root.traverse(x=>a.push(x));o.traverse(x=>b.push(x));
-  a.forEach((x,i)=>{if(deR34.includes(x))b[i].visible=id==='r34';else if(supra.meshes.includes(x))b[i].visible=id==='supra';});
-  return o;
-}
-const sala=makeCarrera({scene,esc,fmt,copiaCoche,usuario:()=>online.user,coche:()=>coche,modo:()=>mode,estado:()=>state,
-  pistaActual:()=>trackId,alMenu:()=>{mode='libre';toMenu();},mostrar:show,
-  salida(id,n){
-    if(id!==trackId){loadTrack(id);applyWorld();pintaPistas();}
-    mode='sala';start('sala');
-    // parrilla: en fila de dos
-    const s=T.LENGTH-10-Math.floor(n/2)*6,c=T.pointAt(s),l=n%2?-2.5:2.5;placeCar(s);car.p.x+=c.nx*l;car.p.z+=c.nz*l;savePrev();
-  }});
 loadTrack(trackId);setQuality(quality);pintaPistas();refreshMenu();placeCar(T.LENGTH-12);requestAnimationFrame(loop);
 // acceso para pruebas automáticas
-window.__juego={avanzar(sec,antes){for(let i=0;i<sec/DT&&state==='play';i++){antes?.();simulate();}},car,T,renderer,keys,elegirPista,start,pause,resume,toMenu,resetCar,sala,nextCam,setQuality,input,get state(){return state;},get info(){return {state,mode,time,lap,nextCp,lapTimes,score,quality,camMode,fps,countdown,valid};}};
+window.__juego={avanzar(sec,antes){for(let i=0;i<sec/DT&&state==='play';i++){antes?.();simulate();}},car,T,renderer,keys,elegirPista,start,pause,resume,toMenu,resetCar,misiones,nextCam,setQuality,input,get state(){return state;},get info(){return {state,mode,time,lap,nextCp,lapTimes,score,quality,camMode,fps,countdown,valid};}};

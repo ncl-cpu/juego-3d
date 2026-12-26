@@ -4,8 +4,12 @@ const {chromium,devices}=require('/opt/npm-tools/node_modules/playwright');
 const out=process.env.OUT||'capturas';
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 const errors=[];
-async function open(o){const c=await b.newContext(o),p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-  await p.goto('file://'+process.cwd()+'/dist/index.html');await p.waitForFunction(()=>window.__juego);await p.evaluate(()=>document.getElementById('empezar').click());return p;}
+async function open(o){const c=await b.newContext(o),p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load'))errors.push(m.text());});
+  await p.addInitScript(()=>localStorage.setItem('r34.sesion','{"nombre":"prueba","token":"t"}'));
+  // se sirve por http: con file:// Chrome sin ventana pierde localStorage al recargar
+  await p.route('**/rest/v1/rpc/*',r=>r.fulfill({status:500,headers:{'access-control-allow-origin':'*'},body:''}));
+  await p.route('http://localhost/juego',r=>r.fulfill({path:process.cwd()+'/dist/index.html',contentType:'text/html'}));
+  await p.goto('http://localhost/juego');await p.waitForFunction(()=>window.__juego);await p.evaluate(()=>document.getElementById('empezar').click());return p;}
 const p=await open({viewport:{width:1280,height:720}});
 const wait=ms=>p.waitForTimeout(ms), info=()=>p.evaluate(()=>__juego.info), J=f=>p.evaluate(f), shot=n=>p.screenshot({path:`${out}/${n}.png`});
 const ok=(n,v,x='')=>console.log(v?'OK  ':'FALLA',n,x);

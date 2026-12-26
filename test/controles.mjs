@@ -5,7 +5,7 @@ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--
 const err=[],ok=(n,v,x='')=>console.log(v?'OK  ':'FALLA',n,x);
 for(const [w,h] of [[568,320],[667,375],[844,390],[932,430]]){
   const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true}),p=await c.newPage();p.setDefaultTimeout(150000);p.on('pageerror',e=>err.push(e.message));
-  await p.route('**/rest/v1/rpc/*',r=>r.abort());await p.goto('file://'+process.cwd()+'/dist/index.html');await p.waitForFunction(()=>window.__juego);
+  await p.addInitScript(()=>localStorage.setItem('r34.sesion','{"nombre":"prueba","token":"t"}'));await p.route('**/rest/v1/rpc/*',r=>r.abort());await p.goto('file://'+process.cwd()+'/dist/index.html');await p.waitForFunction(()=>window.__juego);
   await p.tap('#empezar');await p.tap('#ir-correr');await p.tap('#libre');await p.waitForTimeout(500);
   // ningún botón se sale ni pisa a otro, al velocímetro o al minimapa
   const mal=await p.evaluate(()=>{const els=[...document.querySelectorAll('.tb'),document.getElementById('velbox'),document.getElementById('mapa')].map(e=>[e.dataset.k||e.id,e.getBoundingClientRect()]);

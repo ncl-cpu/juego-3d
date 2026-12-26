@@ -3,7 +3,7 @@
 Memoria del proyecto. Leer antes de trabajar y actualizar al terminar cada cambio.
 
 ## Estado actual
-Juego jugable y probado (v4). Se llama **CubaDrift 🇨🇺** (antes Furia R34).
+Juego jugable y probado (v7). Se llama **CubaDrift 🇨🇺** (antes Furia R34).
 Web: repositorio público, GitHub Pages activo, dominio `cubadrift.pntr.dev` en `docs/CNAME` (**no borrar**; no comprobado desde la sesión).
 Artifact (privado, sigue en v1): https://claude.ai/artifact/1tv8GSuyHYqwLASu4nwpj2
 
@@ -102,3 +102,25 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - 2026-12-26: v2 (pistas, clima y agua, estilo rally, sin zoom, cuentas y top online).
 - 2026-12-26: v3 (gráficos y nombre CubaDrift).
 - 2026-12-26: v4 (menú, controles, carro, sonido).
+
+## v7 (2026-12-26): sin multijugador, misiones con dinero y cuenta obligatoria
+
+**Pedido:** quitar el multijugador, crear misiones que den dinero y exigir cuenta para la primera carrera.
+
+**Hecho**
+- Multijugador eliminado: src/online-carrera.js, src/sala.js, test/salas.mjs y el panel de salas. En Supabase no se borró nada.
+- Nuevo src/misiones.js y panel "Misiones" (metros, derrape, saltos, vueltas, carrera, velocidad). Meta y premio suben en cada nivel; la de velocidad es única.
+- Sin cuenta no se puede correr: se abre el registro y al entrar arranca el modo elegido.
+- Modificados: src/index.html, src/main.js, docs/index.html y las pruebas (sesión de prueba). Etiqueta v7.
+
+**Pruebas** (pasan): physics.mjs, browser.mjs, controles.mjs, modos.mjs, online.mjs. estres.mjs no se volvió a ejecutar.
+
+**Error resuelto:** browser.mjs fallaba en "récord persiste" porque Chrome sin ventana pierde localStorage al recargar con file://. Ahora la prueba sirve el juego por http.
+
+**Decisiones y pendientes**
+- El dinero y las misiones se guardan en el dispositivo por usuario (localStorage), no en el servidor.
+- Todavía no hay nada en qué gastar el dinero.
+- Sin internet, un jugador nuevo no puede registrarse ni jugar.
+- El audio nuevo del motor sigue sin publicar (git stash "audio-v2-sin-publicar", solo en esa sesión de trabajo).
+
+**Siguiente tarea:** esperar indicación del dueño (tienda para gastar el dinero o terminar el audio).
