@@ -13,7 +13,7 @@ export function makeMisiones(usuario,alCumplir){
   let quien=null,d;
   function datos(){
     if(quien!==clave()){quien=clave();let v;try{v=JSON.parse(localStorage.getItem(quien));}catch{}
-      d={dinero:+v?.dinero||0,av:v?.av||{},nivel:v?.nivel||{}};}
+      d={dinero:+v?.dinero||0,av:v?.av||{},nivel:v?.nivel||{},compras:v?.compras||[],equipo:v?.equipo||{}};}
     return d;
   }
   const guardar=()=>{if(d)try{localStorage.setItem(quien,JSON.stringify(d));}catch{}};
@@ -25,5 +25,10 @@ export function makeMisiones(usuario,alCumplir){
     if(d.av[id]<i.meta)return;
     d.dinero+=i.premio;d.nivel[id]=(d.nivel[id]||0)+1;d.av[id]=0;guardar();alCumplir(i);
   }
-  return {sumar,guardar,lista:()=>MISIONES.map(info),get dinero(){return datos().dinero;}};
+  // compras de la tienda: se pagan con el dinero de las misiones
+  const tiene=k=>datos().compras.includes(k);
+  function comprar(k,precio){if(tiene(k))return true;if(!usuario()||datos().dinero<precio)return false;d.dinero-=precio;d.compras.push(k);guardar();return true;}
+  const equipo=coche=>datos().equipo[coche]||{};
+  function equipar(coche,cat,id){datos();d.equipo[coche]={...equipo(coche),[cat]:id};guardar();}
+  return {sumar,guardar,tiene,comprar,equipo,equipar,lista:()=>MISIONES.map(info),get dinero(){return datos().dinero;}};
 }

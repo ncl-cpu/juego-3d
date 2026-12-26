@@ -1,8 +1,10 @@
-// Supra MK4: añade sus mallas al mismo coche (misma física); se alterna con el R34 por visibilidad.
+// Coches de modelo 3D (Supra MK4 y Alfa 155): añade sus mallas al mismo coche (misma física); se alterna con el R34 por visibilidad.
 import * as THREE from '../vendor/three.module.js';
-import D from './supra-data.js';
+import SUPRA from './supra-data.js';
+import ALFA from './alfa-data.js';
 const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer;
-export function addSupra(model){
+export const addSupra=model=>addModelo(model,SUPRA), addAlfa=model=>addModelo(model,ALFA);
+function addModelo(model,D){
   const tex=D.mats.map(m=>{if(!m.t)return null;const img=new Image(),t=new THREE.Texture(img);
     t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;img.onload=()=>t.needsUpdate=true;img.src=m.t;return t;});
   const cache=new Map();

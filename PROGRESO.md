@@ -3,7 +3,7 @@
 Memoria del proyecto. Leer antes de trabajar y actualizar al terminar cada cambio.
 
 ## Estado actual
-Juego jugable y probado (v7). Se llama **CubaDrift 🇨🇺** (antes Furia R34).
+Juego jugable y probado (v8). Se llama **CubaDrift 🇨🇺** (antes Furia R34).
 Web: repositorio público, GitHub Pages activo, dominio `cubadrift.pntr.dev` en `docs/CNAME` (**no borrar**; no comprobado desde la sesión).
 Artifact (privado, sigue en v1): https://claude.ai/artifact/1tv8GSuyHYqwLASu4nwpj2
 
@@ -124,3 +124,24 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - El audio nuevo del motor sigue sin publicar (git stash "audio-v2-sin-publicar", solo en esa sesión de trabajo).
 
 **Siguiente tarea:** esperar indicación del dueño (tienda para gastar el dinero o terminar el audio).
+
+## v8 (2026-12-26): Alfa 155, carros propios y tienda
+
+**Pedido:** añadir el Alfa enviado, ponerle precio según lo que se gana, carros iguales en rendimiento, tienda de mejoras estéticas y carros nuevos propios con sus modificaciones.
+
+**Hecho**
+- Alfa 155 V6: tools/alfa.py -> src/alfa-data.js (sin interior, simplificado).
+- src/carros.js: Almendrón 57, Guajiro 4x4 y Rayo (diseños originales), alerones y neón.
+- src/tienda.js: catálogo y precios. Carros: Almendrón $2500, Guajiro $4500, Rayo $7000, Alfa $10000; R34 y Supra gratis.
+- Mejoras: neón y humo para todos; pintura, llantas y alerón solo para carros propios (incluye el R34). Se compran una vez y sirven en cualquier carro; lo puesto se guarda por carro.
+- Garaje con compra y vista previa; menú con botón Tienda. Etiqueta v8.
+- Compras guardadas en el dispositivo por cuenta, junto al dinero (src/misiones.js).
+
+**Pruebas** (pasan): physics, browser, controles, modos, online y la nueva test/tienda.mjs. estres.mjs no se ejecutó. Sin probar en un celular real.
+
+**Pendiente / riesgos**
+- Licencia del Alfa: "Sketchfab Standard", no es libre como la del Supra; el repositorio es público. El nombre del archivo (ac_) sugiere que puede venir de Assetto Corsa. Si el dueño no tiene permiso, quitar src/alfa-data.js.
+- El juego pasó de unos 2.4 MB a 3.9 MB.
+- El audio del motor sigue sin publicar (stash).
+
+**Siguiente tarea:** esperar indicación del dueño.

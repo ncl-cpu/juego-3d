@@ -2,7 +2,9 @@ import * as THREE from '../vendor/three.module.js';
 import {Car,DT,SPEC} from './physics.js';
 import * as T from './track.js';
 import {makeCar} from './car.js';
-import {addSupra} from './supra.js';
+import {addSupra,addAlfa} from './supra.js';
+import {addCarros,makeNeon} from './carros.js';
+import {CARROS,MEJORAS} from './tienda.js';
 import {makeMisiones} from './misiones.js';
 import {makeWorld,THEMES} from './world.js';
 import {online} from './online.js';
@@ -36,15 +38,69 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.info.autoReset=false;
 const water=makeWater(renderer), post=makePost(renderer);
 const world=makeWorld(scene,water), car=new Car(), model=makeCar(), fx=makeEffects(scene), audio=makeAudio();
 scene.add(model.root);
-// garaje: los dos coches comparten física y solo cambia lo que se ve
-const deR34=[];model.body.traverse(o=>o.isMesh&&deR34.push(o));model.wheels.forEach(w=>w.piv.traverse(o=>o.isMesh&&deR34.push(o)));
-const supra=addSupra(model);
-const COCHES=['r34','supra'];
-let coche=store.get('r34.coche');if(!COCHES.includes(coche))coche='r34';
-function elegirCoche(id){coche=id;store.set('r34.coche',id);
-  for(const m of deR34)m.visible=id==='r34';for(const m of supra.meshes)m.visible=id==='supra';
-  for(const b of document.querySelectorAll('[data-coche]')){const v=b.dataset.coche===id;b.classList.toggle('sel',v);b.querySelector('small').textContent=v?'Seleccionado':'Elegir';}}
-const look3=dressCar(model,scene);
+// garaje: todos los carros comparten física y solo cambia lo que se ve
+const deR34=[],ruedas=[];model.body.traverse(o=>o.isMesh&&!model.aleron.includes(o)&&deR34.push(o));model.wheels.forEach(w=>w.piv.traverse(o=>o.isMesh&&ruedas.push(o)));
+const supra=addSupra(model), alfa=addAlfa(model), propios=addCarros(model);
+const look3=dressCar(model,scene), neon=makeNeon(scene);
+const fabrica={};for(const [id,c] of Object.entries(propios))fabrica[id]=c.paint.color.getHex();
+let humoColor=0xdddddd;
+// enseña un carro con sus mejoras (sirve también para probar antes de comprar)
+function vestir(id,eq){
+  const propio=propios[id],de=k=>MEJORAS[k].items.find(i=>i.id===eq[k])||MEJORAS[k].items[0];
+  for(const m of deR34)m.visible=id==='r34';for(const m of supra.meshes)m.visible=id==='supra';for(const m of alfa.meshes)m.visible=id==='alfa';
+  for(const [k,c] of Object.entries(propios)){for(const m of c.meshes||[])m.visible=id===k;for(const m of c.aros||[])m.visible=id===k;
+    for(const [al,list] of Object.entries(c.alerones))for(const m of list)m.visible=id===k&&de('aleron').id===al;}
+  for(const m of model.aleron)m.visible=id==='r34'&&de('aleron').id==='fabrica';
+  for(const m of ruedas)m.visible=id!=='supra'&&id!=='alfa';
+  if(propio){propio.paint.color.setHex(de('pintura').color??fabrica[id]);model.rim.color.setHex(de('llantas').color);}
+  neon.set(de('neon').color);humoColor=de('humo').color;
+}
+// ---- garaje y tienda ----
+let coche='r34',mejora='neon',prueba=null;
+const carro=id=>CARROS.find(c=>c.id===id), mio=c=>!c.precio||misiones.tiene('carro:'+c.id);
+const precio=n=>'$'+n.toLocaleString('en-US');
+// el carro guardado solo vale si esta cuenta lo tiene
+function aplicarCoche(){const c=carro(store.get('r34.coche'));coche=c&&mio(c)?c.id:'r34';prueba=null;vestir(coche,misiones.equipo(coche));}
+function boton(cont,titulo,nota,sel,f){const b=document.createElement('button');b.className='carro '+(sel?'sel':'sec');b.innerHTML=`<b>${titulo}</b><small>${nota}</small>`;
+  b.addEventListener('click',()=>{b.blur();f();});cont.append(b);return b;}
+function pagar(k,n,listo){
+  if(!online.user){$('compra-aviso').textContent=$('garaje-aviso').textContent='Entra en tu cuenta para comprar';return;}
+  if(!misiones.comprar(k,n)){$('compra-aviso').textContent=$('garaje-aviso').textContent=`Te faltan ${precio(n-misiones.dinero)}. Haz misiones`;return;}
+  audio.beep(1320);listo();
+}
+function pintaGaraje(){
+  $('garaje-dinero').textContent=precio(misiones.dinero);$('garaje-aviso').textContent='';
+  const ver=prueba?.coche||coche,cont=$('carros');cont.innerHTML='';
+  for(const c of CARROS){const tengo=mio(c);
+    boton(cont,c.nombre,c.id===coche?'Seleccionado':tengo?'Elegir':'🔒 '+precio(c.precio),c.id===ver,()=>{
+      if(tengo){coche=c.id;store.set('r34.coche',c.id);prueba=null;}else prueba={coche:c.id};
+      vestir(c.id,misiones.equipo(c.id));pintaGaraje();}).dataset.coche=c.id;}
+  for(let i=0;i<3;i++){const d=document.createElement('div');d.className='carro bloqueado';d.innerHTML='<b>???</b><small>🔒 Pronto</small>';cont.append(d);}
+  const b=$('comprar-carro');b.hidden=!prueba?.coche;
+  if(prueba?.coche)b.textContent=`Comprar ${carro(ver).nombre} · ${precio(carro(ver).precio)}`;
+}
+function pintaTienda(){
+  const c=carro(coche),cat=MEJORAS[mejora],eq=misiones.equipo(coche);
+  $('tienda-dinero').textContent=precio(misiones.dinero);$('tienda-carro').textContent='Para tu '+c.nombre;$('compra-aviso').textContent='';
+  const cats=$('cats');cats.innerHTML='';
+  for(const [k,m] of Object.entries(MEJORAS)){const b=document.createElement('button');b.id='cat-'+k;b.textContent=m.nombre;b.className=k===mejora?'sel':'sec';
+    b.addEventListener('click',()=>{b.blur();mejora=k;prueba=null;vestir(coche,misiones.equipo(coche));pintaTienda();});cats.append(b);}
+  const cont=$('items');cont.innerHTML='';
+  if(cat.propio&&!c.propio){$('compra-aviso').textContent='Solo para carros de CubaDrift: Skyline, Almendrón, Guajiro y Rayo';$('comprar').hidden=true;return;}
+  const puesto=eq[mejora]||cat.items[0].id,ver=prueba?.item||puesto;
+  for(const it of cat.items){const k=mejora+':'+it.id,tengo=!it.precio||misiones.tiene(k);
+    boton(cont,it.nombre,it.id===puesto?'Puesto':tengo?'Usar':precio(it.precio),it.id===ver,()=>{
+      if(tengo){misiones.equipar(coche,mejora,it.id);prueba=null;}else prueba={item:it.id};
+      vestir(coche,{...misiones.equipo(coche),[mejora]:it.id});pintaTienda();}).dataset.item=it.id;}
+  const b=$('comprar'),it=prueba?.item&&cat.items.find(i=>i.id===prueba.item);b.hidden=!it;
+  if(it)b.textContent=`Comprar ${it.nombre} · ${precio(it.precio)}`;
+}
+function comprarItem(){const it=MEJORAS[mejora].items.find(i=>i.id===prueba?.item);if(!it)return;
+  pagar(mejora+':'+it.id,it.precio,()=>{misiones.equipar(coche,mejora,it.id);prueba=null;pintaTienda();});}
+function comprarCarro(){const c=carro(prueba?.coche);if(!c)return;
+  pagar('carro:'+c.id,c.precio,()=>{coche=c.id;store.set('r34.coche',c.id);prueba=null;pintaGaraje();});}
+// al salir se quita lo que solo se estaba probando
+function salirTienda(){prueba=null;vestir(coche,misiones.equipo(coche));show('menu');refreshMenu();}
 let dyn=1;
 function resize(){
   const q=Q[quality];
@@ -153,8 +209,9 @@ function hudNotas(){
   list.forEach((e,i)=>{const el=$('nota').children[i];el.classList.toggle('cerca',!i&&e.d>0&&e.d<35);
     el.lastChild.textContent=e.d?Math.max(10,Math.round(e.d/10)*10)+' m':'¡YA!';});
 }
-const show=id=>{for(const s of ['portada','menu','misiones','correr','garaje','historia','config','pausa','resultados','creditos','tiempos','cuenta'])$(s).hidden=s!==id;document.body.classList.toggle('escribiendo',id==='cuenta');};
+const show=id=>{for(const s of ['portada','menu','misiones','tienda','correr','garaje','historia','config','pausa','resultados','creditos','tiempos','cuenta'])$(s).hidden=s!==id;document.body.classList.toggle('escribiendo',id==='cuenta');};
 function refreshMenu(){
+  aplicarCoche();
   $('record').textContent=best()?'Mejor vuelta: '+fmt(best()):'Aún no hay mejor vuelta';
   $('piloto').textContent=online.user?'Piloto: '+online.user+' · $'+misiones.dinero:'';
   $('ver-cuenta').textContent=online.user?'Cuenta de '+online.user:'Entrar o crear cuenta';
@@ -310,7 +367,7 @@ function simulate(){
     fx.mark(i,drift&&!w.water?w.hit:null);
     if(puff&&w.contact){const off=Math.abs(T.project(w.hit.x,w.hit.z,car.hint).lat)>T.HALF+1;
       if(w.water&&sp>5){fx.puff(w.hit,0xd8f0ff,'agua');fx.puff(w.hit,0xd8f0ff,'agua');}
-      else if((off||suelto)&&sp>8)fx.puff(w.hit,th.dust);else if(drift)fx.puff(w.hit,0xdddddd);}});
+      else if((off||suelto)&&sp>8)fx.puff(w.hit,th.dust);else if(drift)fx.puff(w.hit,humoColor);}});
   // llamas del escape al cambiar de marcha
   if(car.gear>marcha&&car.gear>1&&inp.throttle>.5)llama=.12;marcha=car.gear;
   if(llama>0){llama-=DT;if(puff)fx.puff(tmp2.set(-.55,-.45,-2.45).applyQuaternion(car.q).add(car.p),0xff8a1c,'fuego');}
@@ -321,7 +378,7 @@ function draw(a,dt){
   model.root.position.lerpVectors(prev.p,car.p,a);model.root.quaternion.slerpQuaternions(prev.q,car.q,a);
   car.wheels.forEach((w,i)=>{const m=model.wheels[i];m.piv.position.y=(w.contact?w.comp:0)-SPEC.rest;
     m.piv.rotation.y=w.front?car.steer:0;m.spin.rotation.x=w.spin;});
-  const inp=input();const luz=inp.brake>0||inp.handbrake?5:1;model.tail.emissiveIntensity=luz;for(const m of supra.tails)m.emissiveIntensity=luz;
+  const inp=input();const luz=inp.brake>0||inp.handbrake?5:1;model.tail.emissiveIntensity=luz;for(const m of [...supra.tails,...alfa.tails])m.emissiveIntensity=luz;
   const p=model.root.position;
   tmp.set(0,0,1).applyQuaternion(model.root.quaternion);tmp.y=0;
   if(tmp.lengthSq()>.05){tmp.normalize();if(camSnap)heading.copy(tmp);else heading.lerp(tmp,1-Math.exp(-dt*5)).normalize();}
@@ -343,12 +400,12 @@ function draw(a,dt){
   camSnap=false;camera.updateProjectionMatrix();camera.lookAt(look);
   world.sun.position.copy(world.current.sunDir).multiplyScalar(60).add(p);world.sun.target.position.copy(p);
   const now=performance.now()/1000;
-  world.update(now,camera);fx.updateWeather(dt,camera.position);look3.update(model.root);
+  world.update(now,camera);neon.update(model.root,now);fx.updateWeather(dt,camera.position);look3.update(model.root);
   // tierra que se pega al coche fuera del asfalto, en barro, nieve o charcos
   if(state==='play'){const sucio=car.grounded&&car.v.length()>6&&(world.current.theme.snow||trackId==='bosque'||Math.abs(T.project(p.x,p.z,car.hint).lat)>T.HALF+1);
     const d=look3.uniforms.uDirt;d.value=Math.max(0,Math.min(1,d.value+dt*(car.wheels.some(w=>w.water)?-.5:sucio?.07:0)));}
   renderer.info.reset();
-  water.reflect(scene,camera,[...world.current.flat,fx.skid,look3.shadow]);
+  water.reflect(scene,camera,[...world.current.flat,fx.skid,look3.shadow,...neon.meshes]);
   post.render(scene,camera,now);
 }
 const mm=$('mapa').getContext('2d');
@@ -413,10 +470,9 @@ function loop(now){
 }
 const click=(id,f)=>$(id).addEventListener('click',e=>{e.currentTarget.blur();f();});
 click('ir-correr',()=>show('correr'));click('volver-correr',()=>show('menu'));
-click('ir-garaje',()=>show('garaje'));click('volver-garaje',()=>show('menu'));
+click('ir-garaje',()=>{show('garaje');pintaGaraje();});click('volver-garaje',salirTienda);click('comprar-carro',comprarCarro);
+click('ir-tienda',()=>{show('tienda');pintaTienda();});click('volver-tienda',salirTienda);click('comprar',comprarItem);
 click('ir-historia',()=>show('historia'));click('volver-historia',()=>show('menu'));
-for(const b of document.querySelectorAll('[data-coche]'))b.addEventListener('click',()=>{b.blur();elegirCoche(b.dataset.coche);});
-elegirCoche(coche);
 click('ir-config',()=>show('config'));click('volver-config',()=>show('menu'));
 click('ver-creditos',()=>show('creditos'));click('cerrar-creditos',()=>show('config'));
 click('libre',()=>start('libre'));click('una-vuelta',()=>start('vuelta'));click('ver-tiempos',()=>{topPista=trackId;verTiempos();});click('cerrar-tiempos',()=>show('menu'));

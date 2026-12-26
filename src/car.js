@@ -5,7 +5,7 @@ import {SPEC} from './physics.js';
 const lerp=(a,b,t)=>a+(b-a)*t;
 function quad(pos,a,b,c,d){pos.push(...a,...b,...c,...a,...c,...d);}
 // Superficie entre secciones transversales: cada sección es una lista de [x,y] a una z.
-function loft(secs,mat,caps=true){
+export function loft(secs,mat,caps=true){
   const pos=[];
   for(let i=0;i<secs.length-1;i++){const A=secs[i],B=secs[i+1];
     for(let k=0;k<A.p.length-1;k++) quad(pos,[...A.p[k],A.z],[...A.p[k+1],A.z],[...B.p[k+1],B.z],[...B.p[k],B.z]);}
@@ -95,11 +95,11 @@ export function makeCar(){
       const l=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.05,20),red);l.rotation.x=Math.PI/2;add(l,s*x,.17,-2.285);
       const c=new THREE.Mesh(new THREE.TorusGeometry(r*.45,.012,6,16),chrome);add(c,s*x,.17,-2.312);
     }
-    add(box(.07,.2,.13,black),s*.6,.46,-1.98);            // soporte del alerón
-    add(box(.04,.17,.3,paint),s*.86,.565,-2.02);          // placa lateral del alerón
+    add(box(.07,.2,.13,black),s*.6,.46,-1.98).userData.al=1;            // soporte del alerón
+    add(box(.04,.17,.3,paint),s*.86,.565,-2.02).userData.al=1;          // placa lateral del alerón
     bar([s*.3,.33,.95],[s*.24,.18,2.05],.018,black);      // nervio del capó
   }
-  add(box(1.72,.045,.32,paint),0,.575,-2.02).rotation.x=-.08; // alerón
+  {const a=add(box(1.72,.045,.32,paint),0,.575,-2.02);a.rotation.x=-.08;a.userData.al=1;} // alerón
   add(box(1.5,.05,.12,paint),0,.39,-2.17);                  // labio del maletero
   add(box(.5,.03,.02,red),0,.415,-2.232);                   // tercera luz
   add(box(.5,.11,.08,black),0,.045,2.3);                    // parrilla
@@ -135,13 +135,14 @@ export function makeCar(){
   });
   // une las mallas fijas por material para ahorrar draw calls
   body.updateMatrixWorld(true);
-  const groups=new Map();
-  for(const m of [...body.children]){let g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrix);
-    (groups.get(m.material)||groups.set(m.material,[]).get(m.material)).push(g);body.remove(m);}
-  for(const [mat,list] of groups){const pos=[],nor=[];for(const g of list){pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);}
+  // el alerón se une aparte para poder cambiarlo en la tienda
+  const groups=new Map(),aleron=[];
+  for(const m of [...body.children]){let g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();m.updateMatrix();g.applyMatrix4(m.matrix);
+    const k=m.material.uuid+(m.userData.al?'a':'');(groups.get(k)||groups.set(k,{mat:m.material,al:m.userData.al,list:[]}).get(k)).list.push(g);body.remove(m);}
+  for(const {mat,al,list} of groups.values()){const pos=[],nor=[];for(const g of list){pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
-    const mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;mesh.receiveShadow=false;body.add(mesh);}
+    const mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;mesh.receiveShadow=false;body.add(mesh);if(al)aleron.push(mesh);}
   wheels.forEach(w=>w.spin.children.forEach(c=>c.castShadow=true));
   livery(body);
-  return {root,body,wheels,tail:red};
+  return {root,body,wheels,tail:red,paint,rim,aleron};
 }
