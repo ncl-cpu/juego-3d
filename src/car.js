@@ -1,0 +1,111 @@
+// Modelo original de un coupé estilo Skyline GT-R R34, generado por código.
+// Origen = centro de masas; el suelo en reposo queda en y ≈ -0.58.
+import * as THREE from '../vendor/three.module.js';
+import {SPEC} from './physics.js';
+const lerp=(a,b,t)=>a+(b-a)*t;
+function quad(pos,a,b,c,d){pos.push(...a,...b,...c,...a,...c,...d);}
+// Superficie entre secciones transversales: cada sección es una lista de [x,y] a una z.
+function loft(secs,mat,caps=true){
+  const pos=[];
+  for(let i=0;i<secs.length-1;i++){const A=secs[i],B=secs[i+1];
+    for(let k=0;k<A.p.length-1;k++) quad(pos,[...A.p[k],A.z],[...A.p[k+1],A.z],[...B.p[k+1],B.z],[...B.p[k],B.z]);}
+  if(caps) for(const [s,flip] of [[secs[0],false],[secs[secs.length-1],true]]){
+    for(let k=1;k<s.p.length-1;k++){const t=[[...s.p[0],s.z],[...s.p[k],s.z],[...s.p[k+1],s.z]];
+      if(flip)t.reverse();pos.push(...t[0],...t[2],...t[1]);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  return new THREE.Mesh(g,mat);
+}
+export function makeCar(){
+  const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:.2,side:THREE.DoubleSide,...o});
+  const paint=M(0x1a5cd6,{metalness:.45,roughness:.25}), glass=M(0x22384c,{metalness:.8,roughness:.08}),
+    black=M(0x0c0d10,{roughness:.8}), chrome=M(0xc9ced6,{metalness:.9,roughness:.25}), rim=M(0x8d929c,{metalness:.85,roughness:.3}),
+    head=M(0xf4f8ff,{emissive:0x8899aa,roughness:.1}), red=M(0xd1101c,{emissive:0x500004}), amber=M(0xff9a10,{emissive:0x442200}),
+    seat=M(0x2a2d36,{roughness:.95});
+  const root=new THREE.Group(), body=new THREE.Group();root.add(body);
+  const add=(m,x=0,y=0,z=0,p=body)=>{m.position.set(x,y,z);p.add(m);return m;};
+  const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  // carrocería inferior: z, media anchura, altura del hombro, altura central
+  const K=[[-2.27,.74,.30,.31],[-2.2,.84,.36,.37],[-1.7,.90,.37,.39],[-1.33,.93,.36,.37],[-.9,.90,.30,.31],
+    [0,.875,.28,.30],[.75,.875,.27,.30],[1.33,.92,.23,.27],[1.8,.88,.17,.21],[2.2,.83,.10,.13],[2.3,.74,.04,.07]];
+  const at=z=>{let i=0;while(i<K.length-2&&z>K[i+1][0])i++;const a=K[i],b=K[i+1],t=(z-a[0])/(b[0]-a[0]);return [1,2,3].map(j=>lerp(a[j],b[j],t));};
+  const secs=[];
+  for(let i=0;i<=92;i++){
+    const z=-2.27+4.57*i/92,[w,sh,cy]=at(z);
+    let low=-.36;
+    for(const wz of [SPEC.zf,SPEC.zr]){const d=Math.abs(z-wz);if(d<.43)low=Math.max(low,-.24+Math.sqrt(.43*.43-d*d));}
+    const side=[[w*.95,low],[w,Math.max(low+.02,-.12)],[w*.99,Math.max(low+.04,sh-.1)],[w*.92,sh],[w*.55,cy+.015],[0,cy]];
+    const p=[...side,...side.slice(0,-1).reverse().map(([x,y])=>[-x,y])];
+    secs.push({z,p});
+  }
+  body.add(loft(secs,paint));
+  add(box(1.3,.18,3.9,black),0,-.3,0);
+  // cabina: z, anchura base, anchura techo, altura
+  const roofSec=(z,wb,wt,h)=>{const b=.27;const s=[[wb,b],[lerp(wb,wt,.85),lerp(b,h,.85)],[wt*.85,h],[0,h+.025]];
+    return {z,p:[...s,...s.slice(0,-1).reverse().map(([x,y])=>[-x,y])]};};
+  body.add(loft([roofSec(-1.42,.8,.7,.37),roofSec(-.78,.79,.6,.74),roofSec(-.2,.8,.63,.79),roofSec(.28,.8,.61,.75),roofSec(.98,.79,.7,.30)],glass));
+  // techo y pilares pintados
+  body.add(loft([{z:-.8,p:[[.615,.73],[.54,.766],[0,.792],[-.54,.766],[-.615,.73]]},{z:-.2,p:[[.645,.775],[.56,.815],[0,.84],[-.56,.815],[-.645,.775]]},{z:.3,p:[[.625,.737],[.54,.774],[0,.8],[-.54,.774],[-.625,.737]]}],paint,false));
+  const bar=(a,b,th,m)=>{const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),o=box(th,th,va.distanceTo(vb),m);
+    o.position.copy(va).add(vb).multiplyScalar(.5);o.lookAt(vb);body.add(o);return o;};
+  for(const s of [1,-1]){
+    bar([s*.62,.74,.3],[s*.8,.29,.98],.065,paint);       // pilar A
+    bar([s*.66,.74,-.45],[s*.81,.29,-.38],.07,black);    // pilar B
+    bar([s*.61,.73,-.78],[s*.8,.36,-1.4],.2,paint);      // pilar C ancho
+    bar([s*.885,.22,.72],[s*.88,-.27,.72],.012,black);   // línea de puerta
+    bar([s*.885,.24,-.55],[s*.885,-.27,-.55],.012,black);
+    add(box(.04,.035,.17,black),s*.89,.13,-.32);          // manija
+    add(box(.2,.11,.14,paint),s*.95,.36,.72);             // retrovisor
+    add(box(.1,.12,1.75,paint),s*.86,-.31,0);             // faldón
+    // faro delantero rasgado
+    const h=add(box(.42,.1,.1,head),s*.52,.055,2.27);h.rotation.z=s*.09;h.rotation.y=s*.16;
+    add(box(.14,.06,.1,amber),s*.76,.075,2.21).rotation.y=s*.45;
+    // cuatro pilotos redondos
+    for(const [x,r] of [[.62,.115],[.34,.09]]){
+      const ring=new THREE.Mesh(new THREE.CylinderGeometry(r+.02,r+.02,.04,20),black);ring.rotation.x=Math.PI/2;add(ring,s*x,.17,-2.27);
+      const l=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.05,20),red);l.rotation.x=Math.PI/2;add(l,s*x,.17,-2.285);
+      const c=new THREE.Mesh(new THREE.TorusGeometry(r*.45,.012,6,16),chrome);add(c,s*x,.17,-2.312);
+    }
+    add(box(.07,.2,.13,black),s*.6,.46,-1.98);            // soporte del alerón
+    add(box(.04,.17,.3,paint),s*.86,.565,-2.02);          // placa lateral del alerón
+    bar([s*.3,.33,.95],[s*.24,.18,2.05],.018,black);      // nervio del capó
+  }
+  add(box(1.72,.045,.32,paint),0,.575,-2.02).rotation.x=-.08; // alerón
+  add(box(1.5,.05,.12,paint),0,.39,-2.17);                  // labio del maletero
+  add(box(.5,.03,.02,red),0,.415,-2.232);                   // tercera luz
+  add(box(.5,.11,.08,black),0,.045,2.3);                    // parrilla
+  for(const y of [.02,.065]) add(box(.5,.008,.02,chrome),0,y,2.345);
+  add(box(.07,.04,.02,red),0,.045,2.35);
+  add(box(1.66,.2,.22,paint),0,-.14,2.2);                   // parachoques delantero
+  add(box(.9,.13,.04,black),0,-.17,2.315);                  // toma de aire
+  for(const s of [1,-1]) add(box(.24,.09,.04,black),s*.66,-.15,2.31);
+  add(box(1.7,.05,.3,black),0,-.29,2.18);                   // splitter
+  add(box(1.74,.2,.2,paint),0,-.13,-2.2);                   // parachoques trasero
+  add(box(1.2,.14,.14,black),0,-.29,-2.21);                 // difusor
+  add(box(.42,.13,.02,head),0,.0,-2.305);                   // matrícula en blanco
+  const ex=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.25,14,1,true),chrome);ex.rotation.x=Math.PI/2;add(ex,-.55,-.29,-2.29);
+  // interior
+  for(const s of [1,-1]){add(box(.36,.1,.4,seat),s*.34,.24,-.2);add(box(.36,.42,.1,seat),s*.34,.43,-.45).rotation.x=-.2;}
+  const sw=new THREE.Mesh(new THREE.TorusGeometry(.15,.022,8,20),black);add(sw,-.34,.37,.42).rotation.x=-.3;
+  // ruedas
+  const tireG=new THREE.CylinderGeometry(SPEC.wheelR,SPEC.wheelR,.27,28);tireG.rotateZ(Math.PI/2);
+  const wheels=[[1,SPEC.zf],[-1,SPEC.zf],[1,SPEC.zr],[-1,SPEC.zr]].map(([s,z])=>{
+    const piv=new THREE.Group(), spin=new THREE.Group();piv.position.set(s*SPEC.track,-.24,z);root.add(piv);piv.add(spin);
+    spin.add(new THREE.Mesh(tireG,black));
+    const disc=new THREE.Mesh(new THREE.CylinderGeometry(.235,.235,.02,24),black);disc.rotation.z=Math.PI/2;disc.position.x=s*.132;spin.add(disc);
+    const lip=new THREE.Mesh(new THREE.TorusGeometry(.228,.022,8,28),rim);lip.rotation.y=Math.PI/2;lip.position.x=s*.147;spin.add(lip);
+    for(let i=0;i<6;i++){const a=i*Math.PI/3,sp=box(.025,.22,.055,rim);sp.position.set(s*.15,Math.cos(a)*.11,Math.sin(a)*.11);sp.rotation.x=a;spin.add(sp);}
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.05,12),chrome);hub.rotation.z=Math.PI/2;hub.position.x=s*.155;spin.add(hub);
+    const cal=box(.03,.1,.16,red);cal.position.set(s*.137,.02,-.15);piv.add(cal);
+    return {piv,spin};
+  });
+  // une las mallas fijas por material para ahorrar draw calls
+  body.updateMatrixWorld(true);
+  const groups=new Map();
+  for(const m of [...body.children]){let g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrix);
+    (groups.get(m.material)||groups.set(m.material,[]).get(m.material)).push(g);body.remove(m);}
+  for(const [mat,list] of groups){const pos=[],nor=[];for(const g of list){pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+    const mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;mesh.receiveShadow=false;body.add(mesh);}
+  wheels.forEach(w=>w.spin.children.forEach(c=>c.castShadow=true));
+  return {root,wheels,tail:red};
+}

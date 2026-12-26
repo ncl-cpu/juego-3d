@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Skyline R34: circuito 3D</title>
+<meta name="claude:search" content="Juego de conducción 3D en el navegador con un coupé estilo Skyline GT-R R34. Se puede conducir libre o hacer contrarreloj de tres vueltas, derrapar y saltar, con teclado, mando o controles táctiles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b1020;color:#fff;font:16px system-ui,sans-serif;touch-action:none}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;overflow:auto;padding:12px;background:rgba(6,10,26,.55);z-index:5;touch-action:pan-y}
+h1{font-size:clamp(24px,6vw,48px);font-style:italic;text-shadow:0 3px 0 #1247b8;text-align:center}
+button{font:600 16px system-ui,sans-serif;color:#fff;background:#1247b8;border:2px solid #7fa4ff;border-radius:10px;padding:9px 18px;cursor:pointer}
+.panel button{width:min(300px,90vw);flex:none}
+#menu{align-items:flex-start;padding-left:max(16px,6vw);background:linear-gradient(90deg,#060a1ae6,#060a1a66 45%,#0000 60%)}
+#menu h1,#menu p{width:min(300px,90vw);text-align:center}#menu h1{font-size:clamp(24px,5vw,40px)}
+@media (max-height:500px){#menu{gap:5px;padding-top:6px}#menu button{padding:5px}#menu .ayuda{display:none}}
+button.sec{background:#1c2340;border-color:#59628a}
+.ayuda{font-size:12px;opacity:.85;text-align:center;max-width:520px}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2;text-shadow:0 1px 3px #000}
+#crono{position:absolute;left:12px;top:10px}#tiempo{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+#mapa{position:absolute;right:8px;top:52px;width:110px;height:110px;opacity:.85}
+#velbox{position:absolute;right:16px;bottom:12px;text-align:right}#vel{font-size:52px;font-weight:800;font-style:italic}
+#rpmbox{width:150px;height:8px;background:#0008;border-radius:4px;overflow:hidden;margin-left:auto}#rpm{height:100%;background:linear-gradient(90deg,#3c6,#fc3,#f33);width:0;background-size:150px}
+#puntos{position:absolute;left:50%;top:48px;transform:translateX(-50%);font-weight:700;color:#ffd21e;white-space:pre}
+#msg{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:26px;font-weight:800}
+#botones{position:absolute;right:8px;top:8px;display:flex;gap:6px;pointer-events:auto}#botones button{padding:5px 12px;background:#0009}
+#stats{position:absolute;left:12px;bottom:4px;font-size:11px}
+#tactil{position:fixed;inset:0;pointer-events:none;z-index:3}
+.tb{position:absolute;pointer-events:auto;touch-action:none;width:clamp(64px,19vh,96px);height:clamp(64px,19vh,96px);border-radius:50%;background:#0006;border:2px solid #fff9;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;padding:0}
+.tb.on{background:#1247b8dd}
+[data-k=izq]{left:16px;bottom:20px}[data-k=der]{left:calc(32px + clamp(64px,19vh,96px));bottom:20px}
+[data-k=gas]{right:16px;bottom:20px}[data-k=freno]{right:calc(30px + clamp(64px,19vh,96px));bottom:20px;font-size:15px}
+[data-k=mano]{right:16px;bottom:calc(34px + clamp(64px,19vh,96px));font-size:15px}
+@media (pointer:coarse){#velbox{right:50%;transform:translateX(50%);text-align:center;bottom:6px}#rpmbox{margin:auto}#vel{font-size:36px}#mapa{width:84px;height:84px}#msg{font-size:20px}}
+#girar{position:fixed;inset:0;background:#0b1020;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:22px;flex-direction:column;gap:14px}
+@media (orientation:portrait) and (pointer:coarse){#girar{display:flex}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="menu" class="panel"><h1>SKYLINE R34</h1><p id="record"></p>
+<button id="libre">Modo libre</button><button id="contrarreloj">Contrarreloj (3 vueltas)</button>
+<button id="calidad" class="sec">Calidad</button><button id="sonido" class="sec">Sonido: sí</button><button id="pantalla" class="sec">Pantalla completa</button>
+<p class="ayuda">Teclado: WASD o flechas, Espacio freno de mano, R reiniciar, C cámara, Esc pausa. Mando: gatillos, stick izquierdo, A freno de mano, Y reiniciar, X cámara, Start pausa.</p></div>
+<div id="hud" hidden><div id="crono"><div id="vuelta"></div><div id="tiempo"></div><div id="mejor"></div></div>
+<div id="puntos"></div><div id="msg"></div><canvas id="mapa" width="120" height="120"></canvas>
+<div id="velbox"><span id="vel">0</span> km/h · <b id="marcha">1</b><div id="rpmbox"><div id="rpm"></div></div></div>
+<div id="botones"><button id="breset" title="Reiniciar coche">↺</button><button id="bcam" title="Cámara">📷</button><button id="bstats" title="Rendimiento">FPS</button><button id="bpausa" title="Pausa">❚❚</button></div>
+<div id="stats" hidden></div></div>
+<div id="tactil" hidden><button class="tb" data-k="izq">◀</button><button class="tb" data-k="der">▶</button><button class="tb" data-k="freno">FRENO</button><button class="tb" data-k="gas">▲</button><button class="tb" data-k="mano">MANO</button></div>
+<div id="pausa" class="panel" hidden><h1>Pausa</h1><button id="seguir">Reanudar</button><button id="reiniciar">Empezar de nuevo</button><button id="calidad2" class="sec">Calidad</button><button id="salir" class="sec">Volver al menú</button></div>
+<div id="resultados" class="panel" hidden><h1>Resultados</h1><div id="tabla"></div><button id="repetir">Repetir</button><button id="salir2" class="sec">Volver al menú</button></div>
+<div id="girar"><div style="font-size:60px">📱↻</div>Gira el teléfono a horizontal para jugar</div>
+<div id="error" class="panel" hidden><p>Tu navegador no permite WebGL2. Prueba con otro navegador o activa la aceleración por hardware.</p></div>
+<!--SCRIPT-->
+</body></html>
