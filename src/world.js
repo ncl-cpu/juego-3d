@@ -9,10 +9,10 @@ export const THEMES={
     mount:0x6d86a8,leaf:0x2f6b33,dust:0xc7ad7a,clouds:0xffffff,water:0x2e86c8,buildings:true,trees:700},
   bosque:{bed:0x6e7a55,dust3d:.011,exposure:1.18,tint:[.96,1.02,1],bloom:.7,sat:.98,top:0x8fa3a6,hor:0xbcc7c2,fog:[.03,.34],sun:0xe8ecda,sunI:1.2,hemi:[0xd5ded8,0x2c3a26,1.7],
     ground:['#34502c','#3f5e34','#2a4224'],road:['#6b4c34','#7c5a3e','#573d2a'],run:['#4c5a2e','#3f4b26','#5a6838'],
-    mount:0x72857f,leaf:0x1f4a2e,dust:0x8a6a4c,clouds:null,water:0x4a6660,trees:1600,mist:60},
+    mount:0x72857f,cloudy:true,fogD:.0046,leaf:0x1f4a2e,dust:0x8a6a4c,clouds:null,water:0x4a6660,trees:1600,mist:60},
   lago:{bed:0xb99a70,dust3d:.0035,exposure:1.15,tint:[1.06,.98,.97],bloom:.8,sat:.97,top:0x2b2158,hor:0xf08a4b,fog:[.2,.9],sun:0xffb066,sunI:2,hemi:[0xffc9a8,0x33324a,1.4],
     ground:['#5a6b3a','#66793f','#4a5830'],road:['#2b2d35','#3a3d47','#202229'],run:['#8a735a','#79634c','#9c8568'],
-    mount:0x4b3a66,leaf:0x2c5a3a,dust:0xbfa080,clouds:0xf2a27a,water:0x2f6fc4,trees:350,rain:true,lake:true},
+    mount:0x4b3a66,leaf:0x2c5a3a,dust:0xbfa080,clouds:0xf2a27a,water:0x2f6fc4,trees:350,rain:true,lake:true,cloudy:true,fogD:.0042},
   nieve:{bed:0xbfe0ee,dust3d:.004,exposure:.9,tint:[.97,1,1.05],bloom:.4,sat:1.05,top:0x6f90b8,hor:0xdde7f2,fog:[.08,.62],sun:0xeaf2ff,sunI:1.6,hemi:[0xffffff,0x8d9bb5,1.6],
     ground:['#dfe8f2','#eef4fb','#cbd8e8'],road:['#8c98a8','#a7b2c0','#778394'],run:['#e6edf6','#d3deec','#f6f9fd'],
     mount:0x9fb4d0,leaf:0x2d5248,dust:0xffffff,clouds:0xe8eef6,water:0xa9d8ee,trees:700,snow:true,snowCaps:true},
@@ -31,14 +31,30 @@ function ribbon(a,b,y,mat,vScale=8,color){
   g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));if(color)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;mat.side=THREE.DoubleSide;return m;
 }
-function skyColor(y,th,out){return out.set(th.hor).lerp(new THREE.Color(th.top),Math.min(1,Math.max(0,y)*2.2));}
+const _sd=new THREE.Vector3(),_c2=new THREE.Color();
+// ruido de valor barato para las bandas de nubes del cielo
+const hash=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n);};
+const vnoise=(x,y)=>{const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+  return hash(ix,iy)*(1-u)*(1-v)+hash(ix+1,iy)*u*(1-v)+hash(ix,iy+1)*(1-u)*v+hash(ix+1,iy+1)*u*v;};
+const fbm=(x,y)=>vnoise(x,y)*.5+vnoise(x*2.1,y*2.1)*.27+vnoise(x*4.3,y*4.3)*.15;
+// color del cielo en la dirección (x,y,z): degradado + banda cálida en el horizonte + halo del sol + nubes alargadas
+function skyColor(x,y,z,th,sunDir,out){
+  const e=Math.max(0,y);out.set(th.hor).lerp(_c2.set(th.top),Math.min(1,Math.pow(e,.65)*1.7));
+  if(sunDir){const d=Math.max(0,x*sunDir.x+y*sunDir.y+z*sunDir.z);
+    const cl=th.cloudy?Math.max(0,Math.min(1,(fbm(Math.atan2(z,x)*3.2,e*9)-.28)*2.4))*Math.min(1,e*5+.15)*Math.min(1,(1-e)*3):0;
+    out.multiplyScalar(1-cl*.55).lerp(_c2.set(th.hor).multiplyScalar(.55),cl*.3);
+    const glow=Math.pow(d,10)*.55+Math.pow(d,60)*.9+Math.pow(d,900)*6;
+    out.add(_c2.set(th.sun).multiplyScalar(glow*(1-cl*.65)));
+    out.add(_c2.set(th.sun).multiplyScalar(Math.pow(1-Math.min(1,e*4),3)*.18*(1-cl*.4)));}  // calima cálida a ras de horizonte
+  return out;}
 // esfera con el degradado del cielo (también sirve de entorno para los reflejos)
-function skyDome(th,r){const g=new THREE.SphereGeometry(r,24,16),col=[],a=g.attributes.position,c=new THREE.Color();
-  for(let i=0;i<a.count;i++){skyColor(a.getY(i)/r,th,c);col.push(c.r,c.g,c.b);}
+function skyDome(th,r,sunDir,seg=[24,16]){const g=new THREE.SphereGeometry(r,seg[0],seg[1]),col=[],a=g.attributes.position,c=new THREE.Color();
+  for(let i=0;i<a.count;i++){const x=a.getX(i)/r,y=a.getY(i)/r,z=a.getZ(i)/r;skyColor(x,y,z,th,sunDir,c);col.push(c.r,c.g,c.b);}
   g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));}
+const sunDirOf=id=>new THREE.Vector3(230,id==='lago'?95:id==='bosque'?170:200,150).normalize();
 export function makeEnv(renderer,id){
-  const th=THEMES[id],env=new THREE.Scene(),dome=skyDome(th,10),a=dome.geometry.attributes.position,col=dome.geometry.attributes.color;
+  const th=THEMES[id],env=new THREE.Scene(),dome=skyDome(th,10,sunDirOf(id),[48,24]),a=dome.geometry.attributes.position,col=dome.geometry.attributes.color;
   const g=new THREE.Color(th.ground[2]).multiplyScalar(.7);
   for(let i=0;i<a.count;i++)if(a.getY(i)<-.5)col.setXYZ(i,g.r,g.g,g.b);
   env.add(dome);const pm=new THREE.PMREMGenerator(renderer),rt=pm.fromScene(env);pm.dispose();dome.geometry.dispose();return rt;
@@ -58,9 +74,9 @@ export function makeWorld(scene,water){
     root=new THREE.Group();backdrop=new THREE.Group();scene.add(root,backdrop);
     const add=o=>(root.add(o),o);
     env?.dispose();env=makeEnv(renderer,id);
-    scene.background=new THREE.Color(th.hor);scene.fog=new THREE.Fog(th.hor,160,650);
+    scene.background=new THREE.Color(th.hor);scene.fog=new THREE.FogExp2(th.hor,th.fogD||.0034);
     hemi.color.set(th.hemi[0]);hemi.groundColor.set(th.hemi[1]);hemi.intensity=th.hemi[2];sun.color.set(th.sun);sun.intensity=th.sunI;
-    sunDir.set(230,id==='lago'?95:id==='bosque'?170:200,150).normalize();
+    sunDir.copy(sunDirOf(id));
     water.setTheme(th,sunDir);
     const flat=[];const addF=o=>(flat.push(o),add(o));
     let r=3;const rnd=()=>(r=(r*48271)%2147483647)/2147483647;
@@ -68,7 +84,7 @@ export function makeWorld(scene,water){
     const dist=(x,z)=>{const p=T.pts[T.project(x,z).i];return Math.hypot(x-p.x,z-p.z);};
     const free=(x,z,m)=>dist(x,z)>m;
     // --- fondo lejano: cielo, sol, montañas y nubes (siguen a la cámara) ---
-    const R=400;const sky=skyDome(th,R);sky.renderOrder=-10;backdrop.add(sky);
+    const R=400;const sky=skyDome(th,R,sunDirOf(id),[96,40]);sky.renderOrder=-10;backdrop.add(sky);
     const tex=soft();
     const disc=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:th.sun,fog:false,depthWrite:false,transparent:true,blending:THREE.AdditiveBlending,opacity:id==='bosque'?.45:.9}));
     disc.position.set(230,id==='lago'?55:190,150);disc.scale.setScalar(id==='lago'?110:70);disc.renderOrder=-9;backdrop.add(disc);

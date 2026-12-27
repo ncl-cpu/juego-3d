@@ -210,3 +210,8 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - `index.html`: eliminado el aviso "Gira el teléfono a horizontal".
 - NO se ejecutaron las pruebas de test/ ni se vieron capturas "después". Pendiente: probar, revisar visualmente, agua/reflejos planares, rendimiento en móvil.
 - Siguiente tarea: `node test/vista.mjs despues alta`, comparar con antes, correr tests (modos espera etiqueta de versión).
+
+## v10b Fase 1 gráficos (2026-12-27): cielo, luz y atmósfera
+- `world.js`: cielo procedural con halo/núcleo del sol (HDR, también en el entorno PMREM → brillos en pintura y agua), calima cálida en el horizonte y bandas de nubes (lago y bosque); `FogExp2` por tema (`fogD`).
+- Pruebas reales: physics OK, controles OK, tienda sin fallos (el proceso queda colgado al final por la red, lo maté). Capturas lago/ciudad revisadas (alta, software).
+- Siguiente: Fase 2 (asfalto mojado con normalMap/roughnessMap y charcos, coche MeshPhysical, agua, pianitos).
