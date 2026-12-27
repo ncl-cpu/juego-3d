@@ -403,6 +403,7 @@ function rules(inp){
 }
 const NONE={throttle:0,brake:0,steer:0,handbrake:false};
 let smokeT=0,mojado=false,marcha=1,llama=0;
+let shake=0;
 const tmp2=new THREE.Vector3();
 function simulate(){
   savePrev();
@@ -420,7 +421,7 @@ function simulate(){
       botState[i].totalS+=dd;botState[i].lastS=s;
     }
   }
-  if(car.impact>2.5)audio.hit(car.impact);
+  if(car.impact>2.5){audio.hit(car.impact);shake=Math.max(shake,Math.min(.4,car.impact*.035));for(let i=0;i<Math.min(10,car.impact|0);i++)fx.puff(tmp2.set((Math.random()-.5)*1.6,.1,(Math.random()-.5)*3).applyQuaternion(car.q).add(car.p),0xffc060,'chispa');}
   smokeT+=DT;const puff=smokeT>.035;if(puff)smokeT=0;
   const th=world.current.theme,sp=car.v.length(),suelto=th.snow||trackId==='bosque';
   if(car.wheels.some(w=>w.water)&&!mojado&&sp>8)audio.splash();mojado=car.wheels.some(w=>w.water);
@@ -428,7 +429,8 @@ function simulate(){
     fx.mark(i,drift&&!w.water?w.hit:null);
     if(puff&&w.contact){const off=Math.abs(T.project(w.hit.x,w.hit.z,car.hint).lat)>T.HALF+1;
       if(w.water&&sp>5){fx.puff(w.hit,0xd8f0ff,'agua');fx.puff(w.hit,0xd8f0ff,'agua');}
-      else if((off||suelto)&&sp>8)fx.puff(w.hit,th.dust);else if(drift)fx.puff(w.hit,humoColor);}});
+      else if((off||suelto)&&sp>8)fx.puff(w.hit,th.dust);else if(drift)fx.puff(w.hit,humoColor);
+      else if(th.rain&&sp>14)fx.puff(w.hit,0xdfe8f5,'rocio');}});
   // llamas del escape al cambiar de marcha
   if(car.gear>marcha&&car.gear>1&&inp.throttle>.5)llama=.12;marcha=car.gear;
   if(llama>0){llama-=DT;if(puff)fx.puff(tmp2.set(-.55,-.45,-2.45).applyQuaternion(car.q).add(car.p),0xff8a1c,'fuego');}
@@ -467,9 +469,10 @@ function draw(a,dt){
     camera.position.set(c.x+c.nx*12,3.5,c.z+c.nz*12);look.copy(p);camera.fov=45;
   }
   camSnap=false;camera.updateProjectionMatrix();camera.lookAt(look);
+  if(shake>.002){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake*.7;shake*=Math.pow(.02,dt);}else shake=0;
   world.sun.position.copy(world.current.sunDir).multiplyScalar(60).add(p);world.sun.target.position.copy(p);
   const now=performance.now()/1000;
-  world.update(now,camera);neon.update(model.root,now);fx.updateWeather(dt,camera.position);look3.update(model.root);
+  world.update(now,camera);neon.update(model.root,now);fx.updateWeather(dt,camera.position,car.v);look3.update(model.root);
   // tierra que se pega al coche fuera del asfalto, en barro, nieve o charcos
   if(state==='play'){const sucio=car.grounded&&car.v.length()>6&&(world.current.theme.snow||trackId==='bosque'||Math.abs(T.project(p.x,p.z,car.hint).lat)>T.HALF+1);
     const d=look3.uniforms.uDirt;d.value=Math.max(0,Math.min(1,d.value+dt*(car.wheels.some(w=>w.water)?-.5:sucio?.07:0)));}

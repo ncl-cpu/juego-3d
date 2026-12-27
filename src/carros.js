@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.js';
 import {SPEC} from './physics.js';
 import {loft} from './car.js';
 const lerp=(a,b,t)=>a+(b-a)*t;
-const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:.2,side:THREE.DoubleSide,...o});
+const M=(c,o={})=>{const {P,...r}=o;return new (P?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial)({color:c,roughness:.5,metalness:.2,side:THREE.DoubleSide,...r});};
 
 // carrocería inferior a partir de [z, media anchura, hombro, centro], con los pasos de rueda
 function casco(K,mat){
@@ -48,7 +48,7 @@ function alerones(body,paint,black,{z,y,w}){
       box(w*1.85,.035,.24,paint,0,y+.22,z+.04).rotation.x=-.12;box(w*1.95,.04,.28,paint,0,y+.42,z-.04).rotation.x=-.18;}),
   };
 }
-const comunes=()=>({paint:M(0x17b3b0,{metalness:.45,roughness:.25}),glass:M(0x22384c,{metalness:.8,roughness:.08}),black:M(0x0c0d10,{roughness:.8}),
+const comunes=()=>({paint:M(0x17b3b0,{metalness:.55,roughness:.32,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.3,P:1}),glass:M(0x0d1620,{metalness:.9,roughness:.04,envMapIntensity:1.6,P:1,clearcoat:1,clearcoatRoughness:0}),black:M(0x0c0d10,{roughness:.8}),
   chrome:M(0xd9dee6,{metalness:.9,roughness:.2}),white:M(0xf1ead8,{roughness:.35}),head:M(0xfff6d8,{emissive:0x99906a}),red:M(0xd1101c,{emissive:0x500004}),amber:M(0xff9a10,{emissive:0x442200})});
 
 // Almendrón 57: el clásico de las calles de La Habana

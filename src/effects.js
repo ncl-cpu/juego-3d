@@ -21,10 +21,10 @@ export function makeEffects(scene){
   const tex=new THREE.CanvasTexture(c);
   const puffs=Array.from({length:160},()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);return {s,life:0};});
   let k=0,limit=160;
-  const KIND={humo:{up:.8,g:0,grow:2.6,fade:1.1,size:.7,alpha:.4},agua:{up:4.5,g:11,grow:2.2,fade:1.8,size:.6,alpha:.75},fuego:{up:.2,g:0,grow:-1.5,fade:8,size:.55,alpha:1}};
-  function puff(p,color,kind='humo'){if(!limit)return;const q=puffs[k++%limit],d=KIND[kind];q.d=d;q.life=1;q.vy=d.up*(.6+Math.random()*.6);q.s.visible=true;
+  const KIND={humo:{up:.8,g:0,grow:3.3,fade:.95,size:.85,alpha:.48},rocio:{up:1.3,g:0,grow:3.6,fade:1.7,size:.55,alpha:.2},chispa:{up:2.6,g:15,grow:-.4,fade:3.2,size:.16,alpha:1,v:5},agua:{up:4.5,g:11,grow:2.2,fade:1.8,size:.6,alpha:.75},fuego:{up:.2,g:0,grow:-1.5,fade:8,size:.55,alpha:1}};
+  function puff(p,color,kind='humo'){if(!limit)return;const q=puffs[k++%limit],d=KIND[kind];q.d=d;q.life=1;q.vy=d.up*(.6+Math.random()*.6);q.vx=d.v?(Math.random()-.5)*d.v:0;q.vz=d.v?(Math.random()-.5)*d.v:0;q.s.visible=true;
     q.s.position.set(p.x+(Math.random()-.5)*.4,p.y+.2,p.z+(Math.random()-.5)*.4);q.s.material.color.set(color);
-    q.s.material.blending=kind==='fuego'?THREE.AdditiveBlending:THREE.NormalBlending;q.s.scale.setScalar(d.size);}
+    q.s.material.blending=kind==='fuego'||kind==='chispa'?THREE.AdditiveBlending:THREE.NormalBlending;q.s.scale.setScalar(d.size);}
   // lluvia o nieve alrededor de la cámara
   let weather=null;
   function setWeather(type,count){
@@ -37,17 +37,17 @@ export function makeEffects(scene){
     o.frustumCulled=false;scene.add(o);weather={o,p,base,rain,t:0};
   }
   const mod=(a,m)=>((a%m)+m)%m;
-  function updateWeather(dt,cam){
+  function updateWeather(dt,cam,vel){const sx=vel?-vel.x*.035:0,sz=vel?-vel.z*.035:0;
     if(!weather)return;const {p,base,rain}=weather;weather.t+=dt;const t=weather.t,fall=rain?26:2.4;
     base.forEach(([bx,by,bz],i)=>{const wob=rain?0:Math.sin(t+i)*.8;
       const X=cam.x+mod(bx+wob-cam.x,60)-30,Z=cam.z+mod(bz-cam.z,60)-30,Y=mod(by-t*fall,24);
-      if(rain)p.set([X,Y,Z,X+.14,Y+1.7,Z],i*6);else p.set([X,Y,Z],i*3);});
+      if(rain)p.set([X,Y,Z,X+.14+sx,Y+1.7,Z+sz],i*6);else p.set([X,Y,Z],i*3);});
     weather.o.geometry.attributes.position.needsUpdate=true;
   }
   return {
     skid,mark,puff,setWeather,updateWeather,
     setLimit(v){limit=v;puffs.forEach((p,i)=>{if(i>=v){p.life=0;p.s.visible=false;}});},
-    update(dt){for(const q of puffs){if(q.life<=0)continue;const d=q.d;q.life-=dt*d.fade;q.vy-=d.g*dt;q.s.position.y+=dt*q.vy;q.s.scale.addScalar(dt*d.grow);q.s.material.opacity=Math.max(0,q.life)*d.alpha;if(q.life<=0||q.s.position.y<0)q.s.visible=false;}},
+    update(dt){for(const q of puffs){if(q.life<=0)continue;const d=q.d;q.life-=dt*d.fade;q.vy-=d.g*dt;q.s.position.y+=dt*q.vy;if(q.vx){q.s.position.x+=dt*q.vx;q.s.position.z+=dt*q.vz;}q.s.scale.addScalar(dt*d.grow);q.s.material.opacity=Math.max(0,q.life)*d.alpha;if(q.life<=0||q.s.position.y<0)q.s.visible=false;}},
     clear(){pos.fill(0);g.attributes.position.needsUpdate=true;last.fill(null);for(const q of puffs){q.life=0;q.s.visible=false;}}
   };
 }

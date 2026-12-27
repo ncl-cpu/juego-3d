@@ -215,3 +215,12 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - `world.js`: cielo procedural con halo/núcleo del sol (HDR, también en el entorno PMREM → brillos en pintura y agua), calima cálida en el horizonte y bandas de nubes (lago y bosque); `FogExp2` por tema (`fogD`).
 - Pruebas reales: physics OK, controles OK, tienda sin fallos (el proceso queda colgado al final por la red, lo maté). Capturas lago/ciudad revisadas (alta, software).
 - Siguiente: Fase 2 (asfalto mojado con normalMap/roughnessMap y charcos, coche MeshPhysical, agua, pianitos).
+
+## v10 Fases 2-4 gráficos (2026-12-27)
+- Coche: pintura y cristales `MeshPhysicalMaterial` (clearcoat, cristales oscuros reflectantes) en `car.js` y `carros.js`.
+- Agua (`gfx/water.js`): normales multi-octava, anillos de lluvia (`uRain`, solo lago), espuma de orilla, cáusticas suaves, brillo solar ancho + puntual, reflejo más presente.
+- `world.js`: cordilleras orgánicas (3 capas, ruido fractal, calima, luz por pendiente; nieve solo en nieve), muros con micro-textura de hormigón (map+normalMap, UV), palmeras instanciadas (tronco curvo + frondas) en lago (50%) y ciudad (33%), asfalto mojado del lago (roughness .38, envMap 1.2).
+- `effects.js`/`main.js`: chispas (impactos), rocío en ruedas con lluvia, humo de derrape más suave y grande, lluvia inclinada según la velocidad del coche, temblor de cámara en impactos. Etiqueta v10.
+- Pruebas reales: physics OK, controles OK, tienda sin fallos, historia 10 OK, modos 23 OK sin FALLA (ruido ERR_FAILED por no haber red). Capturas revisadas en alta y media (software, sin GPU real). Una captura inicial del lago salió negra una vez (carga lenta en el sandbox) y no se repitió.
+- Limitaciones: no medido en móvil real; no hay HDR externo (cielo procedural); bloom propio (no UnrealBloomPass); browser/online/estres no ejecutables aquí.
+- Siguiente: probar en teléfono real, ajustar rendimiento en Medio/Bajo si hace falta.

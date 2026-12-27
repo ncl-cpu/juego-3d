@@ -45,8 +45,8 @@ function livery(body){
   put(g,hood);
 }
 export function makeCar(){
-  const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:.2,side:THREE.DoubleSide,...o});
-  const paint=M(0x1a5cd6,{metalness:.45,roughness:.25}), glass=M(0x22384c,{metalness:.8,roughness:.08}),
+  const M=(c,o={})=>{const {P,...r}=o;return new (P?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial)({color:c,roughness:.5,metalness:.2,side:THREE.DoubleSide,...r});};
+  const paint=M(0x1a5cd6,{metalness:.55,roughness:.32,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.3,P:1}), glass=M(0x0d1620,{metalness:.9,roughness:.04,envMapIntensity:1.6,P:1,clearcoat:1,clearcoatRoughness:0}),
     black=M(0x0c0d10,{roughness:.8}), chrome=M(0xc9ced6,{metalness:.9,roughness:.25}), rim=M(0xd6a22a,{metalness:.8,roughness:.3}), white=M(0xf2f4f7,{metalness:.3,roughness:.35}), lamp=M(0xfff6d0,{emissive:0xbba860,roughness:.15}),
     head=M(0xf4f8ff,{emissive:0x8899aa,roughness:.1}), red=M(0xd1101c,{emissive:0x500004}), amber=M(0xff9a10,{emissive:0x442200}),
     seat=M(0x2a2d36,{roughness:.95});
