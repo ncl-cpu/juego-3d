@@ -7,7 +7,7 @@ const piloto=()=>{window.__pilot=()=>{const g=__juego,{car:c,T,keys:k}=g,q=T.pro
   let vm=26;for(let d=10;d<70;d+=10){const u=T.pointAt(q.s+d),w=T.pointAt(q.s+d+10),cu=Math.acos(Math.min(1,u.tx*w.tx+u.tz*w.tz))/10;vm=Math.min(vm,Math.sqrt(8/Math.max(cu,1e-4)+10*(d-10)));}
   k.KeyA=ang>.06;k.KeyD=ang<-.06;k.KeyW=v<vm;k.KeyS=v>vm+3;};};
 const c=await b.newContext({viewport:{width:1280,height:720}}),p=await c.newPage();p.setDefaultTimeout(150000);
-p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()==='error'&&err.push(m.text()));
+p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()==='error'&&!m.text().includes('ERR_FAILED')&&err.push(m.text()));
 const J=f=>p.evaluate(f), info=()=>J(()=>__juego.info);
 await p.addInitScript(()=>localStorage.setItem('r34.sesion','{"nombre":"prueba","token":"t"}'));
 await p.route('**/rest/v1/rpc/*',r=>r.abort());

@@ -155,6 +155,9 @@ const best=()=>{const v=parseFloat(store.get('r34.mejorVuelta'+sufijo()));return
 // modos con reloj: 'vuelta' (una sola), 'crono' (tres) e 'historia' (carrera contra bots)
 const timed=()=>mode!=='libre', laps=()=>mode==='vuelta'?1:mode==='historia'?historiaRace.vueltas:3;
 const misiones=makeMisiones(()=>online.user,m=>{audio.beep(1320);message(`¡Misión cumplida! +$${m.premio}`,2.5);});
+// el progreso también se guarda en la cuenta; al llegar uno más nuevo de otro dispositivo se refresca lo que se ve
+misiones.conectar({api:online.progreso,puede:()=>state==='menu'||state==='done',alCambiar(){refreshMenu();
+  for(const [id,f] of [['misiones',verMisiones],['tienda',pintaTienda],['garaje',pintaGaraje],['historia',pintaHistoria]])if(!$(id).hidden)f();}});
 function verMisiones(){show('misiones');$('dinero').textContent='$'+misiones.dinero;
   $('lista-misiones').innerHTML=misiones.lista().map(m=>`<li><span>${m.titulo}${m.unica?'':' · nivel '+m.nivel}</span><b>${m.hecha?'✓':'$'+m.premio}</b><i><u style="width:${Math.min(100,m.av/m.meta*100)}%"></u></i><small>${m.hecha?'Completada':m.av+' / '+m.meta+' '+m.unidad}</small></li>`).join('');}
 // sin cuenta no se corre: se pide y, al entrar, arranca lo que se eligió
@@ -188,7 +191,7 @@ async function acceder(fn){
   if(entrando)return;const n=$('nombre').value.trim(),c=$('clave').value;
   if(!n||!c){$('cuenta-estado').textContent='Escribe nombre y contraseña';return;}
   entrando=true;$('cuenta-estado').textContent='Conectando…';
-  try{await online[fn](n,c);$('clave').value='';document.activeElement?.blur();refreshMenu();
+  try{await online[fn](n,c);$('clave').value='';document.activeElement?.blur();await misiones.sincronizar();refreshMenu();
     if(pendiente){const m=pendiente;pendiente=null;start(m);}else verCuenta();}
   catch(e){$('cuenta-estado').textContent=e.message;}
   entrando=false;
@@ -319,7 +322,8 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',clearKeys);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();misiones.guardar();misiones.sincronizar();}else if(state==='menu')misiones.sincronizar();});
+addEventListener('pagehide',()=>{misiones.guardar();misiones.sincronizar();});
 function nextCam(){camMode=(camMode+1)%3;camSnap=true;message(['Cámara trasera','Cámara de capó','Cámara cinematográfica'][camMode],1);}
 // cada dedo recuerda qué botón pisa y puede deslizarse a otro del mismo lado
 const dedos=new Map(), lado=k=>k==='izq'||k==='der'?0:1, botones=[...document.querySelectorAll('.tb')];
@@ -573,6 +577,7 @@ click('pantalla',()=>{const p=document.fullscreenElement?document.exitFullscreen
 if(!document.fullscreenEnabled)$('pantalla').hidden=true;
 loadTrack(trackId);setQuality(quality);pintaPistas();refreshMenu();placeCar(T.LENGTH-12);requestAnimationFrame(loop);
 // acceso para pruebas automáticas
+if(online.user)setTimeout(()=>misiones.sincronizar(),1500);
 window.__juego={avanzar(sec,antes){for(let i=0;i<sec/DT&&state==='play';i++){antes?.();simulate();}},car,T,renderer,keys,elegirPista,start,pause,resume,toMenu,resetCar,misiones,nextCam,setQuality,input,HISTORIA,startHistoria,
   get state(){return state;},get info(){return {state,mode,time,lap,nextCp,lapTimes,score,quality,camMode,fps,countdown,valid,
     historia:mode==='historia'?{n:historiaRace.n,bots:historiaRace.bots,playerTotalS,botState:botState.slice(0,historiaRace.bots)}:null};}};

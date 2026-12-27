@@ -31,4 +31,9 @@ export const online={
     return {puesto:r.puesto,mejor:r.mejor/1000};
   },
   top:(pista,modo)=>rpc('top_tiempos',{p_pista:pista,p_modo:modo}),
+  // progreso (dinero, misiones, compras, historia) guardado en la cuenta para usarlo en otros dispositivos
+  progreso:{
+    async cargar(){if(!session)throw new Error('sesion');const r=await rpc('cargar_progreso',{p_token:session.token});if(r.error)throw new Error(r.error);return r;},
+    async guardar(datos,rev){if(!session)throw new Error('sesion');const r=await rpc('guardar_progreso',{p_token:session.token,p_datos:datos,p_rev:rev});if(r.error)throw new Error(r.error);return r;},
+  },
 };

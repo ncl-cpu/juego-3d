@@ -123,3 +123,55 @@ revoke execute on function public.registrar(text,text), public.entrar(text,text)
   public.guardar_tiempo(text,text,text,int), public.top_tiempos(text,text) from public;
 grant execute on function public.registrar(text,text), public.entrar(text,text), public.salir(text),
   public.guardar_tiempo(text,text,text,int), public.top_tiempos(text,text) to anon, authenticated;
+
+-- ---- Progreso en la cuenta (v9): dinero, misiones, compras, carros puestos e historia ----
+-- Aplicado como la migración "progreso_en_la_cuenta". Gana la versión con el rev más alto; si el servidor ya tiene
+-- uno mayor, guardar_progreso devuelve conflicto y el cliente une los dos avances (src/misiones.js).
+create table public.progreso (
+  jugador_id uuid primary key references public.jugadores on delete cascade,
+  datos jsonb not null check (jsonb_typeof(datos) = 'object' and octet_length(datos::text) <= 20000),
+  rev bigint not null check (rev >= 1),
+  actualizado timestamptz not null default now()
+);
+alter table public.progreso enable row level security;
+revoke all on public.progreso from anon, authenticated;
+
+create function public.cargar_progreso(p_token text) returns json
+language plpgsql security definer set search_path = '' as $$
+declare v_id uuid; r public.progreso;
+begin
+  select jugador_id into v_id from public.sesiones
+  where token_hash = extensions.digest(p_token, 'sha256') and expira > now();
+  if v_id is null then return json_build_object('error', 'sesion'); end if;
+  select * into r from public.progreso where jugador_id = v_id;
+  if not found then return json_build_object('rev', 0, 'datos', null); end if;
+  return json_build_object('rev', r.rev, 'datos', r.datos);
+end $$;
+
+create function public.guardar_progreso(p_token text, p_datos jsonb, p_rev bigint) returns json
+language plpgsql security definer set search_path = '' as $$
+declare v_id uuid; r public.progreso;
+begin
+  select jugador_id into v_id from public.sesiones
+  where token_hash = extensions.digest(p_token, 'sha256') and expira > now();
+  if v_id is null then return json_build_object('error', 'sesion'); end if;
+  if p_datos is null or jsonb_typeof(p_datos) <> 'object' or octet_length(p_datos::text) > 20000
+     or p_rev is null or p_rev < 1 or p_rev > 1000000000
+     or (p_datos ? 'dinero' and (jsonb_typeof(p_datos->'dinero') <> 'number'
+         or (p_datos->>'dinero')::numeric not between 0 and 100000000)) then
+    return json_build_object('error', 'Datos no válidos');
+  end if;
+  insert into public.progreso as t (jugador_id, datos, rev) values (v_id, p_datos, p_rev)
+  on conflict (jugador_id) do update set datos = excluded.datos, rev = excluded.rev, actualizado = now()
+  where excluded.rev >= t.rev;
+  select * into r from public.progreso where jugador_id = v_id;
+  if r.rev > p_rev then return json_build_object('conflicto', true, 'rev', r.rev, 'datos', r.datos); end if;
+  return json_build_object('rev', r.rev);
+end $$;
+
+revoke execute on function public.cargar_progreso(text), public.guardar_progreso(text,jsonb,bigint) from public;
+grant execute on function public.cargar_progreso(text), public.guardar_progreso(text,jsonb,bigint) to anon, authenticated;
+
+-- NOTA: en la base ya existían, creados fuera de este repositorio por otra sesión, las columnas jugadores.saldo y
+-- jugadores.supra_desbloqueado, la tabla misiones_cobradas y las funciones economia_estado, reclamar_mision y comprar_supra
+-- (una economía en el servidor con otras misiones). El juego actual NO las usa y no se tocaron.

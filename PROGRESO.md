@@ -176,3 +176,28 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 **Corrección posterior (2026-12-27):** la misión "carreras" solo contaba el contrarreloj de 3 vueltas; ahora también cuenta una carrera de historia terminada con todas las vueltas válidas (título actualizado). Las demás misiones (metros, velocidad, vueltas, saltos, derrape) ya se actualizaban en historia. Probado en `test/historia.mjs`.
 
 **Siguiente tarea:** que el dueño pruebe el Modo historia en su celular y diga si los rivales son muy fáciles o difíciles.
+
+## v9b (2026-12-27): el progreso viaja con la cuenta
+
+**Pedido:** el dinero se guardaba solo en el navegador; al iniciar sesión en otro celular no aparecía. Arreglarlo.
+
+**Hecho**
+- Supabase (proyecto `furia-r34`, migración `progreso_en_la_cuenta`, también al final de `supabase/esquema.sql`): tabla `progreso` (un JSON por jugador + `rev`), cerrada al público, y las funciones `cargar_progreso(token)` y `guardar_progreso(token, datos, rev)`. Valida token, tamaño (20 kB) y que el dinero sea un número entre 0 y 100 M.
+- `src/online.js`: `online.progreso.cargar()/guardar()`.
+- `src/misiones.js`: cada cambio sube `rev`; se sube 3 s después del cambio, al ocultar o cerrar la página y al iniciar sesión; se baja al abrir el juego, al iniciar sesión y al volver a la app desde el menú. Guarda en el JSON: dinero, avance y nivel de misiones, compras, carros/mejoras puestos e historia. Sin conexión sigue funcionando en el dispositivo y reintenta (5, 15 y 30 s, y en el siguiente cambio).
+- Reglas: el que tiene cambios sin subir (`rev` > `base`, la última versión del servidor vista) y encuentra otra más nueva en el servidor **une** ambos (`fusionar`: dinero y niveles el mayor, compras la unión, historia la mayor) y sube el resultado. Si solo el servidor cambió, se adopta el del servidor. No se baja el progreso en medio de una carrera.
+- Quien ya jugaba antes (registro local sin `rev`) sube su progreso la primera vez que sincroniza.
+- `src/main.js`: conecta todo y refresca menú, misiones, tienda, garaje e historia cuando llega algo de otro dispositivo.
+- `test/sync.mjs` (nueva): dos celulares (dos contextos de Chrome) contra un servidor imitado: sube lo antiguo, el 2º lo recibe y lo ve en el menú, lo ganado en uno llega al otro, cambios sin conexión en ambos se unen sin perder compras, y sin cambios no se vuelve a subir.
+
+**Pruebas reales:** sync, physics, controles, tienda, historia y modos sin fallos nuevos (en modos solo salen los `ERR_FAILED` de la red cortada a propósito). En Supabase real: token falso devuelve `sesion`; guardar/cargar y la validación (rev 0, dinero negativo o texto rechazados) probados dentro de una transacción que se deshizo; `anon` no puede leer ni escribir la tabla. **No** se probó con dos celulares reales ni con el servidor desde el juego (esta sesión no llega a supabase.co).
+
+**Hallazgos y decisiones**
+- La base ya tenía, creados fuera de este repositorio por otra sesión, `jugadores.saldo`, `jugadores.supra_desbloqueado`, la tabla `misiones_cobradas` y las funciones `economia_estado`, `reclamar_mision` y `comprar_supra` (otra economía, con otras misiones). El juego actual no las usa; **no se tocaron ni se borraron**. Decidir si se quitan o se integran.
+- El progreso lo escribe el navegador: alguien con conocimientos podría falsear el dinero (solo se rechazan valores imposibles), igual que los tiempos.
+- Primer intento de sincronizar cancelado por el límite de 8 s cuando la página carga lenta: se arregló con reintentos y arrancando 1.5 s después de cargar.
+- El carro elegido (`r34.coche`) sigue siendo local por dispositivo; sí viajan los carros comprados y sus mejoras.
+
+**Pendiente:** probar con dos celulares reales; decidir qué hacer con la economía antigua del servidor.
+
+**Siguiente tarea:** que el dueño abra el juego en dos celulares con la misma cuenta y confirme que el dinero pasa; luego el balance de dificultad del Modo historia (v9).
