@@ -25,7 +25,7 @@ const Q={ // escala de resolución, sombras, distancia, partículas, fracción d
   // post: postproceso; ao/steps: muestras de oclusión y de niebla; ref: tamaño del reflejo
   baja:{px:.6,sh:0,far:350,fx:0,trees:.25,b:false,post:false,ao:0,steps:0,ref:0},
   // media (la de los celulares) va sin postproceso ni reflejo: es lo que más pesa
-  media:{px:.8,sh:1024,far:450,fx:40,trees:.5,b:true,post:false,ao:0,steps:0,ref:0},
+  media:{px:.8,sh:1024,far:450,fx:40,trees:.5,b:true,post:'lite',ao:0,steps:3,ref:0},
   alta:{px:1,sh:2048,far:800,fx:90,trees:1,b:true,post:true,ao:10,steps:8,ref:.5},
   ultra:{px:1.6,sh:4096,far:1200,fx:120,trees:1,b:true,post:true,ao:16,steps:14,ref:.75}};
 const NAMES=Object.keys(Q);

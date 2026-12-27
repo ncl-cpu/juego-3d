@@ -46,7 +46,9 @@ void main(){
     acc+=T*a*(uFog*.8+uSun*phase*.22); T*=1.-a;
   }
   col=col*T+acc;
+  #if BLOOM
   col+=texture2D(tBloom,vUv).rgb*uBloom;
+  #endif
   // mapeo de tonos ACES y color
   col*=uExposure*uTint;
   col=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.);
@@ -64,28 +66,28 @@ export function makePost(renderer){
   const u={tColor:{value:null},tDepth:{value:null},tBloom:{value:null},uProj:{value:new THREE.Matrix4()},uProjInv:{value:new THREE.Matrix4()},uCamWorld:{value:new THREE.Matrix4()},
     uCam:{value:new THREE.Vector3()},uFog:{value:new THREE.Color()},uSun:{value:new THREE.Color()},uSunDir:{value:new THREE.Vector3(0,1,0)},uTint:{value:new THREE.Color(1,1,1)},
     uTime:{value:0},uDensity:{value:.002},uExposure:{value:1.1},uBloom:{value:.6},uSat:{value:1.1}};
-  const final=mk(FINAL,u,{defines:{AO:8,STEPS:6}});
-  let main=null,chain=[],on=false;const size=new THREE.Vector2();
+  const final=mk(FINAL,u,{defines:{AO:8,STEPS:6,BLOOM:1}});
+  let main=null,chain=[],on=false,lite=false;const size=new THREE.Vector2();
   function free(){main?.depthTexture.dispose();main?.dispose();chain.forEach(t=>t.dispose());main=null;chain=[];}
   function ensure(){
     renderer.getDrawingBufferSize(size);const w=Math.max(8,size.x|0),h=Math.max(8,size.y|0);
     if(main&&main.width===w&&main.height===h)return;
-    free();main=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:4,depthTexture:new THREE.DepthTexture(w,h)});
-    chain=[1,2,3,4].map(i=>new THREE.WebGLRenderTarget(Math.max(1,w>>i),Math.max(1,h>>i),{type:THREE.HalfFloatType,depthBuffer:false}));
+    free();main=new THREE.WebGLRenderTarget(w,h,{type:lite?THREE.UnsignedByteType:THREE.HalfFloatType,samples:lite?0:4,depthTexture:new THREE.DepthTexture(w,h)});
+    chain=lite?[]:[1,2,3,4].map(i=>new THREE.WebGLRenderTarget(Math.max(1,w>>i),Math.max(1,h>>i),{type:THREE.HalfFloatType,depthBuffer:false}));
   }
   const pass=(mat,target)=>{quad.material=mat;renderer.setRenderTarget(target);renderer.render(scene,cam);};
   return {
-    setQuality(q){free();on=!!q.post;if(on){final.defines.AO=q.ao;final.defines.STEPS=q.steps;final.needsUpdate=true;}},
+    setQuality(q){free();on=!!q.post;lite=q.post==='lite';if(on){final.defines.AO=q.ao;final.defines.STEPS=q.steps;final.defines.BLOOM=lite?0:1;final.needsUpdate=true;}},
     setTheme(th,sunDir){u.uFog.value.set(th.hor);u.uSun.value.set(th.sun);u.uSunDir.value.copy(sunDir);u.uDensity.value=th.dust3d;u.uExposure.value=th.exposure;u.uTint.value.setRGB(...th.tint);u.uBloom.value=th.bloom;u.uSat.value=th.sat;},
     render(sc,camera,time){
       if(!on){renderer.setRenderTarget(null);renderer.render(sc,camera);return;}
       ensure();renderer.setRenderTarget(main);renderer.render(sc,camera);
       let src=main;
-      chain.forEach((t,i)=>{down.uniforms.tSrc.value=src.texture;down.uniforms.uPx.value.set(1/src.width,1/src.height);down.uniforms.uThr.value=i?0:1.05;pass(down,t);src=t;});
+      if(!lite)chain.forEach((t,i)=>{down.uniforms.tSrc.value=src.texture;down.uniforms.uPx.value.set(1/src.width,1/src.height);down.uniforms.uThr.value=i?0:1.05;pass(down,t);src=t;});
       const auto=renderer.autoClear;renderer.autoClear=false;
-      for(let i=chain.length-1;i>0;i--){up.uniforms.tSrc.value=chain[i].texture;up.uniforms.uPx.value.set(1/chain[i].width,1/chain[i].height);pass(up,chain[i-1]);}
+      if(!lite)for(let i=chain.length-1;i>0;i--){up.uniforms.tSrc.value=chain[i].texture;up.uniforms.uPx.value.set(1/chain[i].width,1/chain[i].height);pass(up,chain[i-1]);}
       renderer.autoClear=auto;
-      u.tColor.value=main.texture;u.tDepth.value=main.depthTexture;u.tBloom.value=chain[0].texture;u.uTime.value=time;
+      u.tColor.value=main.texture;u.tDepth.value=main.depthTexture;u.tBloom.value=lite?main.texture:chain[0].texture;u.uTime.value=time;
       u.uProj.value.copy(camera.projectionMatrix);u.uProjInv.value.copy(camera.projectionMatrixInverse);u.uCamWorld.value.copy(camera.matrixWorld);u.uCam.value.copy(camera.position);
       pass(final,null);
     }

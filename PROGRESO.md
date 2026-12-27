@@ -224,3 +224,8 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - Pruebas reales: physics OK, controles OK, tienda sin fallos, historia 10 OK, modos 23 OK sin FALLA (ruido ERR_FAILED por no haber red). Capturas revisadas en alta y media (software, sin GPU real). Una captura inicial del lago salió negra una vez (carga lenta en el sandbox) y no se repitió.
 - Limitaciones: no medido en móvil real; no hay HDR externo (cielo procedural); bloom propio (no UnrealBloomPass); browser/online/estres no ejecutables aquí.
 - Siguiente: probar en teléfono real, ajustar rendimiento en Medio/Bajo si hace falta.
+
+## v10.1 (2026-12-27): postproceso ligero en calidad Media
+- Causa de "se ve igual" en el móvil: el móvil usa `media`, que no tenía postproceso. Ahora `media` usa `post:'lite'` (`gfx/post.js`): una pasada sin MSAA, bloom ni AO, con color/ACES/saturación/viñeta y calima (STEPS 3).
+- Pruebas reales: physics OK, controles OK, modos 23 OK sin FALLA (ruido ERR_FAILED por falta de red). Capturas en Media revisadas (software). Sin medir FPS en teléfono real; el auto-ajuste baja de calidad si va lento.
+- Pendiente: look de la imagen de referencia (nubes con rayos de sol, vegetación densa, charcos reflectantes, montañas verdes).
