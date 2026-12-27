@@ -32,7 +32,7 @@ export function makeEffects(scene){
     if(!type||!count)return;
     const rain=type==='rain',v=rain?2:1,p=new Float32Array(count*v*3),base=Array.from({length:count},()=>[Math.random()*60-30,Math.random()*24,Math.random()*60-30]);
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(p,3));
-    const o=rain?new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xcfe0ff,transparent:true,opacity:.45}))
+    const o=rain?new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xb9cde6,transparent:true,opacity:.32,depthWrite:false}))
       :new THREE.Points(geo,new THREE.PointsMaterial({color:0xffffff,size:.22,map:tex,transparent:true,depthWrite:false}));
     o.frustumCulled=false;scene.add(o);weather={o,p,base,rain,t:0};
   }
@@ -41,7 +41,7 @@ export function makeEffects(scene){
     if(!weather)return;const {p,base,rain}=weather;weather.t+=dt;const t=weather.t,fall=rain?26:2.4;
     base.forEach(([bx,by,bz],i)=>{const wob=rain?0:Math.sin(t+i)*.8;
       const X=cam.x+mod(bx+wob-cam.x,60)-30,Z=cam.z+mod(bz-cam.z,60)-30,Y=mod(by-t*fall,24);
-      if(rain)p.set([X,Y,Z,X+.08,Y+.9,Z],i*6);else p.set([X,Y,Z],i*3);});
+      if(rain)p.set([X,Y,Z,X+.14,Y+1.7,Z],i*6);else p.set([X,Y,Z],i*3);});
     weather.o.geometry.attributes.position.needsUpdate=true;
   }
   return {

@@ -134,7 +134,6 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 [data-k=mano]{right:calc(34px + var(--g) + var(--sd));bottom:calc(26px + var(--g) + var(--sb));width:calc(var(--g)*.82);height:calc(var(--g)*.82)}
 @media (pointer:coarse){#velbox{right:50%;transform:translateX(50%);text-align:center;bottom:6px}#rpmbox{margin:auto}#vel{font-size:36px}#mapa{width:84px;height:84px}#msg{font-size:20px}}
 #girar{position:fixed;inset:0;background:#22060d;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:22px;flex-direction:column;gap:14px}
-@media (orientation:portrait) and (pointer:coarse){body:not(.escribiendo) #girar{display:flex}}
 #menu{gap:8px}
 #menu .grande{margin:0;transform:none;border-radius:14px;border:1px solid #ffffff38;box-shadow:0 4px 0 var(--sombra),0 8px 16px #0007;padding:10px 14px;gap:12px}
 #menu .grande:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sombra)}
@@ -175,7 +174,7 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 <div id="misiones" class="panel lateral" hidden><h1>Misiones</h1><p id="dinero"></p><ul id="lista-misiones"></ul><button id="volver-misiones" class="sec volver">‹ Volver</button></div>
 <div id="config" class="panel lateral" hidden><h1>Configuraciones</h1>
 <h2>Cuenta</h2><button id="ver-cuenta">Entrar o crear cuenta</button>
-<h2>Gráficos y sonido</h2><div class="par"><button id="calidad" class="sec">Calidad</button><button id="sonido" class="sec">Sonido: sí</button><button id="pantalla" class="sec">Pantalla completa</button><button id="ver-creditos" class="sec">Créditos</button></div>
+<h2>Gráficos y sonido</h2><div class="par"><button id="calidad" class="sec">Calidad</button><button id="sonido" class="sec">Sonido: sí</button><button id="musica" class="sec">Música: sí</button><button id="pantalla" class="sec">Pantalla completa</button><button id="ver-creditos" class="sec">Créditos</button></div>
 <p class="ayuda">Teclado: WASD o flechas, Espacio freno de mano, R reiniciar, C cámara, Esc pausa. Mando: gatillos, stick izquierdo, A freno de mano, Y reiniciar, X cámara, Start pausa.</p>
 <button id="volver-config" class="sec volver">‹ Volver</button></div>
 <div id="hud" hidden><div id="crono"><div id="vuelta"></div><div id="tiempo"></div><div id="mejor"></div><div id="posicion" hidden></div></div>
@@ -198,7 +197,6 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 <div class="par"><button id="entrar" type="submit">Entrar</button><button id="registrar" type="button">Crear cuenta</button></div></form>
 <p id="cuenta-estado" class="aviso"></p><button id="cerrar-sesion" class="sec" hidden>Cerrar sesión</button>
 <p class="ayuda" id="cuenta-ayuda">Apunta tu contraseña: no hay forma de recuperarla. No uses la de otras webs.</p><button id="cerrar-cuenta" class="sec volver">Volver</button></div>
-<div id="girar"><div style="font-size:60px">📱↻</div>Gira el teléfono a horizontal para jugar</div>
 <div id="error" class="panel" hidden><p>Tu navegador no permite WebGL2. Prueba con otro navegador o activa la aceleración por hardware.</p></div>
 <!--SCRIPT-->
 </body></html>

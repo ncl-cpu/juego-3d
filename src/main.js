@@ -15,6 +15,7 @@ import {makePost} from './gfx/post.js';
 import {dressCar} from './gfx/carlook.js';
 import {makeEffects} from './effects.js';
 import {makeAudio} from './audio.js';
+import {makeMusica} from './musica.js';
 import {makeNotes,upcoming,sign} from './pace.js';
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k);}catch{return null;}},set(k,v){try{localStorage.setItem(k,v);}catch{}}};
@@ -26,7 +27,7 @@ const Q={ // escala de resolución, sombras, distancia, partículas, fracción d
   // media (la de los celulares) va sin postproceso ni reflejo: es lo que más pesa
   media:{px:.8,sh:1024,far:450,fx:40,trees:.5,b:true,post:false,ao:0,steps:0,ref:0},
   alta:{px:1,sh:2048,far:800,fx:90,trees:1,b:true,post:true,ao:10,steps:8,ref:.5},
-  ultra:{px:1.6,sh:2048,far:1200,fx:120,trees:1,b:true,post:true,ao:16,steps:14,ref:.75}};
+  ultra:{px:1.6,sh:4096,far:1200,fx:120,trees:1,b:true,post:true,ao:16,steps:14,ref:.75}};
 const NAMES=Object.keys(Q);
 let quality=store.get('r34.calidad');
 if(!Q[quality]) quality=touch?'media':((navigator.hardwareConcurrency||4)>=8?'alta':'media');
@@ -38,7 +39,7 @@ const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(62,1,.2,900);
 let trackId=store.get('r34.pista');if(!T.TRACKS.some(t=>t.id===trackId))trackId='ciudad';T.load(trackId);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.info.autoReset=false;
 const water=makeWater(renderer), post=makePost(renderer);
-const world=makeWorld(scene,water), car=new Car(), model=makeCar(), fx=makeEffects(scene), audio=makeAudio();
+const world=makeWorld(scene,water), car=new Car(), model=makeCar(), fx=makeEffects(scene), audio=makeAudio(), musica=makeMusica();
 scene.add(model.root);
 // garaje: todos los carros comparten física y solo cambia lo que se ve
 const deR34=[],ruedas=[];model.body.traverse(o=>o.isMesh&&!model.aleron.includes(o)&&deR34.push(o));model.wheels.forEach(w=>w.piv.traverse(o=>o.isMesh&&ruedas.push(o)));
@@ -125,7 +126,7 @@ function setQuality(name){
   renderer.shadowMap.enabled=q.sh>0;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   water.setQuality(q.ref);post.setQuality(q);
   const s=world.sun;s.castShadow=q.sh>0;
-  if(q.sh){s.shadow.map?.dispose();s.shadow.map=null;s.shadow.mapSize.set(q.sh,q.sh);const c=s.shadow.camera;c.left=c.bottom=-25;c.right=c.top=25;c.far=150;c.updateProjectionMatrix();}
+  if(q.sh){s.shadow.map?.dispose();s.shadow.map=null;s.shadow.mapSize.set(q.sh,q.sh);const c=s.shadow.camera;c.left=c.bottom=-30;c.right=c.top=30;c.far=160;s.shadow.bias=-.0004;s.shadow.normalBias=.04;s.shadow.radius=q.sh>=2048?3.5:2;c.updateProjectionMatrix();}
   camera.far=q.far;applyWorld();dyn=1;resize();
   $('calidad').textContent='Calidad: '+name;$('calidad2').textContent='Calidad: '+name;
 }
@@ -136,7 +137,7 @@ function applyWorld(){
   scene.fog.near=q.far*th.fog[0];scene.fog.far=q.far*th.fog[1];
   w.trees.forEach(t=>t.count=Math.floor(t.instanceMatrix.count*q.trees));if(w.buildings)w.buildings.visible=q.b;
   w.mist.forEach((m,i)=>m.visible=q.fx>0&&(q.fx>80||i%2===0));
-  fx.setLimit(q.fx&&q.fx+40);fx.setWeather(th.rain?'rain':th.snow?'snow':null,q.fx*(th.rain?6:8));
+  fx.setLimit(q.fx&&q.fx+40);fx.setWeather(th.rain?'rain':th.snow?'snow':null,q.fx*(th.rain?12:8));
   scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});
 }
 function loadTrack(id){
@@ -256,7 +257,7 @@ let camSnap=true;
 function start(m){
   if(!online.user){pendiente=m;verCuenta();$('cuenta-estado').textContent='Crea una cuenta para echar tu primera carrera';return;}
   mode=m;state='play';show(null);$('hud').hidden=false;$('tactil').hidden=!touch;
-  audio.init();fx.clear();placeCar(T.LENGTH-10);
+  audio.init();musica.stop();fx.clear();placeCar(T.LENGTH-10);
   time=0;lapStart=0;lap=1;nextCp=0;lapTimes=[];valid=true;score=0;combo=0;progress=0;playerTotalS=0;
   countdown=timed()?3:0;$('salida').hidden=true;salidaT=0;notaKey='';$('nota').innerHTML='';
   if(timed()){$('msg').textContent='';msgT=0;salida(3);audio.beep(660);}else message('Modo libre: ¡a conducir!',2.5);
@@ -272,7 +273,7 @@ function start(m){
     });
   } else bots.forEach(({model:bm})=>bm.root.visible=false);
 }
-function toMenu(){misiones.guardar();model.body.rotation.set(0,0,0);state='menu';show('menu');$('hud').hidden=true;$('tactil').hidden=true;refreshMenu();audio.suspend();clearKeys();fx.clear();placeCar(T.LENGTH-12);bots.forEach(({model:bm})=>bm.root.visible=false);}
+function toMenu(){misiones.guardar();model.body.rotation.set(0,0,0);state='menu';show('menu');$('hud').hidden=true;$('tactil').hidden=true;refreshMenu();audio.suspend();musica.play();clearKeys();fx.clear();placeCar(T.LENGTH-12);bots.forEach(({model:bm})=>bm.root.visible=false);}
 function pause(){if(state!=='play')return;state='pause';show('pausa');$('tactil').hidden=true;audio.suspend();clearKeys();}
 function resume(){if(state!=='pause')return;state='play';show(null);$('tactil').hidden=!touch;audio.resume();}
 // reinicio: al centro de la pista en el punto actual (en contrarreloj no salta checkpoints)
@@ -550,7 +551,7 @@ click('ir-historia',()=>{show('historia');pintaHistoria();});click('volver-histo
 click('ir-config',()=>show('config'));click('volver-config',()=>show('menu'));
 click('ver-creditos',()=>show('creditos'));click('cerrar-creditos',()=>show('config'));
 click('libre',()=>start('libre'));click('una-vuelta',()=>start('vuelta'));click('ver-tiempos',()=>{topPista=trackId;verTiempos();});click('cerrar-tiempos',()=>show('menu'));
-click('empezar',()=>{audio.init();show('menu');});
+click('empezar',()=>{audio.init();musica.init();musica.play();show('menu');});
 click('top-una',()=>{topModo='una';verTiempos();});click('top-tres',()=>{topModo='tres';verTiempos();});
 click('ver-cuenta',verCuenta);click('cerrar-cuenta',()=>{show(pendiente?'correr':'config');pendiente=null;refreshMenu();});
 $('form-cuenta').addEventListener('submit',e=>{e.preventDefault();acceder('login');});click('registrar',()=>acceder('register'));
@@ -568,6 +569,7 @@ const cycle=()=>setQuality(NAMES[(NAMES.indexOf(quality)+1)%4]);
 // si el jugador elige la calidad, ya no se cambia sola
 const elegir=()=>{store.set('r34.calidadManual','1');cycle();};
 click('calidad',elegir);click('calidad2',elegir);
+click('musica',()=>{$('musica').textContent='Música: '+(musica.toggle()?'sí':'no');});
 click('sonido',()=>{$('sonido').textContent='Sonido: '+(audio.toggle()?'sí':'no');});
 click('seguir',resume);click('salir',toMenu);click('salir2',toMenu);
 click('ir-misiones',verMisiones);click('volver-misiones',()=>{show('menu');refreshMenu();});click('repetir',()=>start(mode));click('reiniciar',()=>start(mode));
@@ -578,6 +580,6 @@ if(!document.fullscreenEnabled)$('pantalla').hidden=true;
 loadTrack(trackId);setQuality(quality);pintaPistas();refreshMenu();placeCar(T.LENGTH-12);requestAnimationFrame(loop);
 // acceso para pruebas automáticas
 if(online.user)setTimeout(()=>misiones.sincronizar(),1500);
-window.__juego={avanzar(sec,antes){for(let i=0;i<sec/DT&&state==='play';i++){antes?.();simulate();}},car,T,renderer,keys,elegirPista,start,pause,resume,toMenu,resetCar,misiones,nextCam,setQuality,input,HISTORIA,startHistoria,
+window.__juego={musica,avanzar(sec,antes){for(let i=0;i<sec/DT&&state==='play';i++){antes?.();simulate();}},car,T,renderer,keys,elegirPista,start,pause,resume,toMenu,resetCar,misiones,nextCam,setQuality,input,HISTORIA,startHistoria,
   get state(){return state;},get info(){return {state,mode,time,lap,nextCp,lapTimes,score,quality,camMode,fps,countdown,valid,
     historia:mode==='historia'?{n:historiaRace.n,bots:historiaRace.bots,playerTotalS,botState:botState.slice(0,historiaRace.bots)}:null};}};

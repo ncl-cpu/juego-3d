@@ -4,13 +4,13 @@ import {grain,road,blob,cubaFlag} from './gfx/textures.js';
 import {makeScenery} from './gfx/scenery.js';
 // Aspecto de cada pista. Estilo rally: colores planos y cálidos, poligonal, cielo en degradado.
 export const THEMES={
-  ciudad:{bed:0xc9b98a,dust3d:.0016,exposure:1.12,tint:[1.02,1,.98],bloom:.55,sat:1.14,top:0x2f6fd0,hor:0xcfe3f5,fog:[.25,.95],sun:0xfff0d8,sunI:2.2,hemi:[0xdcecff,0x4a5a38,1.5],
+  ciudad:{bed:0xc9b98a,dust3d:.0016,exposure:1.12,tint:[1.02,1,.98],bloom:.55,sat:1.02,top:0x2f6fd0,hor:0xcfe3f5,fog:[.25,.95],sun:0xfff0d8,sunI:2.2,hemi:[0xdcecff,0x4a5a38,1.5],
     ground:['#5c8f3c','#69a046','#4f7d33'],road:['#3c3e44','#4a4d54','#2f3136'],run:['#b39a6b','#a58c5e','#c2aa7c'],
     mount:0x6d86a8,leaf:0x2f6b33,dust:0xc7ad7a,clouds:0xffffff,water:0x2e86c8,buildings:true,trees:700},
-  bosque:{bed:0x6e7a55,dust3d:.011,exposure:1.18,tint:[.96,1.02,1],bloom:.7,sat:1.08,top:0x8fa3a6,hor:0xbcc7c2,fog:[.03,.34],sun:0xe8ecda,sunI:1.2,hemi:[0xd5ded8,0x2c3a26,1.7],
+  bosque:{bed:0x6e7a55,dust3d:.011,exposure:1.18,tint:[.96,1.02,1],bloom:.7,sat:.98,top:0x8fa3a6,hor:0xbcc7c2,fog:[.03,.34],sun:0xe8ecda,sunI:1.2,hemi:[0xd5ded8,0x2c3a26,1.7],
     ground:['#34502c','#3f5e34','#2a4224'],road:['#6b4c34','#7c5a3e','#573d2a'],run:['#4c5a2e','#3f4b26','#5a6838'],
     mount:0x72857f,leaf:0x1f4a2e,dust:0x8a6a4c,clouds:null,water:0x4a6660,trees:1600,mist:60},
-  lago:{bed:0xb99a70,dust3d:.0035,exposure:1.15,tint:[1.06,.98,.97],bloom:.8,sat:1.16,top:0x2b2158,hor:0xf08a4b,fog:[.2,.9],sun:0xffb066,sunI:2,hemi:[0xffc9a8,0x33324a,1.4],
+  lago:{bed:0xb99a70,dust3d:.0035,exposure:1.15,tint:[1.06,.98,.97],bloom:.8,sat:.97,top:0x2b2158,hor:0xf08a4b,fog:[.2,.9],sun:0xffb066,sunI:2,hemi:[0xffc9a8,0x33324a,1.4],
     ground:['#5a6b3a','#66793f','#4a5830'],road:['#2b2d35','#3a3d47','#202229'],run:['#8a735a','#79634c','#9c8568'],
     mount:0x4b3a66,leaf:0x2c5a3a,dust:0xbfa080,clouds:0xf2a27a,water:0x2f6fc4,trees:350,rain:true,lake:true},
   nieve:{bed:0xbfe0ee,dust3d:.004,exposure:.9,tint:[.97,1,1.05],bloom:.4,sat:1.05,top:0x6f90b8,hor:0xdde7f2,fog:[.08,.62],sun:0xeaf2ff,sunI:1.6,hemi:[0xffffff,0x8d9bb5,1.6],
@@ -96,7 +96,7 @@ export function makeWorld(scene,water){
     addF(ribbon(-T.WALL,T.WALL,0,std(sandT),9));
     const rd=road(th.road,{wet:id==='lago',cracks:id==='ciudad'?1:.55});
     for(const t of Object.values(rd))t.repeat.set(2,1);
-    addF(ribbon(-T.HALF,T.HALF,.012,std({...rd,roughness:1,metalness:id==='lago'?.12:0,envMap:env.texture,envMapIntensity:id==='lago'?.55:.2})));
+    addF(ribbon(-T.HALF,T.HALF,.012,std({...rd,roughness:id==='lago'?.38:1,metalness:id==='lago'?.2:0,envMap:env.texture,envMapIntensity:id==='lago'?1.2:.2})));
     if(id==='bosque'||id==='nieve')for(const o of [-2.4,.9])addF(ribbon(o,o+1.5,.018,L({color:id==='nieve'?0x6d7889:0x4a3222,transparent:true,opacity:.55}))); // roderas
     const white=L({color:0xf2f2f2});
     for(const s of [1,-1]){
@@ -157,11 +157,20 @@ export function makeWorld(scene,water){
     const spots=[];let guard=0;
     while(spots.length<th.trees&&guard++<th.trees*8){const x=x0-120+rnd()*(x1-x0+240),z=z0-120+rnd()*(z1-z0+240);
       if(free(x,z,T.WALL+4)&&!inLake(x,z))spots.push([x,z,.6+rnd()*.9]);}
-    const trunk=inst(new THREE.CylinderGeometry(.3,.45,2,5),L({color:0x5e4127}),spots.length),
-          crown=inst(new THREE.ConeGeometry(2.3,4,6),L({color:th.leaf,flatShading:true}),spots.length),
-          tip=inst(new THREE.ConeGeometry(1.6,3.2,6),L({color:th.snowCaps?0xeef4ff:new THREE.Color(th.leaf).multiplyScalar(1.3),flatShading:true}),spots.length);
+    // copas orgánicas: icosferas suavizadas y deformadas con degradado de color (oscuro abajo, claro arriba); cada árbol varía de tono
+    const blob3=(r,det,sy,seed)=>{const g=new THREE.IcosahedronGeometry(r,det),a=g.attributes.position,c=new Float32Array(a.count*3),k=new THREE.Color();
+      for(let i=0;i<a.count;i++){let x=a.getX(i),y=a.getY(i),z=a.getZ(i);const n=1+.16*Math.sin(x*2.3+seed)*Math.cos(z*2.1-seed)+.1*Math.sin(y*3.1+x*1.7);
+        a.setXYZ(i,x*n,y*n*sy,z*n);const h=Math.max(0,Math.min(1,(y/r+1)/2));k.setRGB(.55+.55*h,.55+.55*h,.6+.45*h);c.set([k.r,k.g,k.b],i*3);}
+      g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();return g;};
+    const pino=th.snowCaps||id==='bosque',leaf=new THREE.Color(th.leaf);
+    const trunk=inst(new THREE.CylinderGeometry(.26,.46,2.4,7),L({color:0x4f3822}),spots.length),
+          crown=inst(pino?new THREE.ConeGeometry(2.1,5.2,9,3):blob3(2.1,2,1.15,1),L({color:0xffffff,vertexColors:!pino}),spots.length),
+          tip=inst(pino?new THREE.ConeGeometry(1.5,3.6,9,2):blob3(1.45,1,1,5),L({color:0xffffff,vertexColors:!pino}),spots.length);
+    {const k=new THREE.Color();spots.forEach((_,i)=>{const v=.8+Math.random()*.4,h=(Math.random()-.5)*.05;
+      k.copy(leaf).multiplyScalar(v).offsetHSL(h,0,0);crown.setColorAt(i,k);
+      k.copy(th.snowCaps?new THREE.Color(0xeef4ff):leaf).multiplyScalar(th.snowCaps?1:v*1.18).offsetHSL(h,0,0);tip.setColorAt(i,k);});}
     const o=new THREE.Object3D();
-    spots.forEach(([x,z,k],i)=>{o.scale.setScalar(k);const put=(m,y)=>{o.position.set(x,y*k,z);o.updateMatrix();m.setMatrixAt(i,o.matrix);};put(trunk,1);put(crown,3.6);put(tip,5.6);});
+    spots.forEach(([x,z,k],i)=>{o.scale.setScalar(k);const put=(m,y)=>{o.position.set(x,y*k,z);o.updateMatrix();m.setMatrixAt(i,o.matrix);};put(trunk,1);put(crown,pino?4.4:3.8);put(tip,pino?6.6:5.5);});
     const rocks=[];guard=0;while(rocks.length<120&&guard++<900){const x=x0-60+rnd()*(x1-x0+120),z=z0-60+rnd()*(z1-z0+120);if(free(x,z,T.WALL+2)&&!inLake(x,z))rocks.push([x,z,.5+rnd()*1.6]);}
     const rk=inst(new THREE.DodecahedronGeometry(1,0),L({color:th.snowCaps?0xbac6d8:0x7d7870,flatShading:true}),rocks.length);
     rocks.forEach(([x,z,k],i)=>{o.scale.set(k,k*.7,k);o.position.set(x,k*.3,z);o.rotation.set(0,k*9,0);o.updateMatrix();rk.setMatrixAt(i,o.matrix);});o.rotation.set(0,0,0);

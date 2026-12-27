@@ -201,3 +201,12 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 **Pendiente:** probar con dos celulares reales; decidir qué hacer con la economía antigua del servidor.
 
 **Siguiente tarea:** que el dueño abra el juego en dos celulares con la misma cuenta y confirme que el dinero pasa; luego el balance de dificultad del Modo historia (v9).
+
+## v10 (2026-12-27) — música del lobby, gráficos y sin aviso de girar (SUBIDO SIN PRUEBAS por orden del usuario)
+- Nuevo `src/musica.js`: tema original sintetizado (OfflineAudioContext, 38.4 s en bucle). Verificado offline: pico 0.85, rms 0.118, sin errores. No escuchado por una persona.
+- `main.js`: música en lobby/menú, se detiene al empezar carrera, vuelve al terminar; botón "Música" en Configuraciones.
+- `world.js`: árboles de copa suave con degradado y variación de color, saturación menor, carretera mojada más reflectante en el lago.
+- `main.js`/`effects.js`: sombras más suaves (frustum ±30, normalBias, radio; 4096 en ultra), lluvia más densa y larga.
+- `index.html`: eliminado el aviso "Gira el teléfono a horizontal".
+- NO se ejecutaron las pruebas de test/ ni se vieron capturas "después". Pendiente: probar, revisar visualmente, agua/reflejos planares, rendimiento en móvil.
+- Siguiente tarea: `node test/vista.mjs despues alta`, comparar con antes, correr tests (modos espera etiqueta de versión).
