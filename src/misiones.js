@@ -5,7 +5,7 @@ export const MISIONES=[
   {id:'derrape',titulo:'Suma puntos derrapando',meta:1500,premio:300,unidad:'pts'},
   {id:'saltos',titulo:'Salta en la rampa (Ciudad)',meta:3,premio:150,unidad:'saltos'},
   {id:'vueltas',titulo:'Completa vueltas válidas',meta:2,premio:250,unidad:'vueltas'},
-  {id:'carreras',titulo:'Termina contrarrelojes de 3 vueltas',meta:1,premio:600,unidad:'carreras'},
+  {id:'carreras',titulo:'Termina carreras (contrarreloj de 3 vueltas o historia)',meta:1,premio:600,unidad:'carreras'},
   {id:'velocidad',titulo:'Alcanza 140 km/h',meta:140,premio:200,unidad:'km/h',unica:true,pico:true},
 ];
 export function makeMisiones(usuario,alCumplir){

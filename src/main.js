@@ -275,7 +275,7 @@ function resume(){if(state!=='pause')return;state='play';show(null);$('tactil').
 // reinicio: al centro de la pista en el punto actual (en contrarreloj no salta checkpoints)
 function resetCar(){if(state!=='play'||countdown>0)return;placeCar(T.project(car.p.x,car.p.z,car.hint).s);combo=0;comboT=0;stuck=0;message('Coche reiniciado',1);}
 function finish(){
-  state='done';if(mode==='crono'&&lapTimes.every(l=>l.ok))misiones.sumar('carreras',1);misiones.guardar();$('tactil').hidden=true;$('hud').hidden=true;audio.suspend();
+  state='done';if((mode==='crono'||mode==='historia')&&lapTimes.every(l=>l.ok))misiones.sumar('carreras',1);misiones.guardar();$('tactil').hidden=true;$('hud').hidden=true;audio.suspend();
   const total=lapTimes.reduce((a,l)=>a+l.t,0), ok=lapTimes.filter(l=>l.ok).map(l=>l.t);
   $('msg').textContent='';msgT=0;
   if(mode==='historia'){

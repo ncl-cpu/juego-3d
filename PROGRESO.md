@@ -173,4 +173,6 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - Audio v2 del motor sigue sin publicar (stash perdido con la sesión; pedir `cubadrift_sonido_v2.wav` otra vez).
 - Sin LOD; rondas de pulido 3–30 sin hacer.
 
+**Corrección posterior (2026-12-27):** la misión "carreras" solo contaba el contrarreloj de 3 vueltas; ahora también cuenta una carrera de historia terminada con todas las vueltas válidas (título actualizado). Las demás misiones (metros, velocidad, vueltas, saltos, derrape) ya se actualizaban en historia. Probado en `test/historia.mjs`.
+
 **Siguiente tarea:** que el dueño pruebe el Modo historia en su celular y diga si los rivales son muy fáciles o difíciles.

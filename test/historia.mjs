@@ -33,6 +33,8 @@ const gano=(await p.textContent('#tabla')).includes('Victoria');
 ok('el piloto automático gana la 1ª carrera (rivales más lentos)',gano,await p.textContent('#tabla'));
 const nivel=await J(()=>JSON.parse(localStorage.getItem('r34.misiones:prueba')||'{}').historia||0);
 ok('progreso guardado (nivel 1 desbloqueado)',nivel===1,String(nivel));
+const carr=await J(()=>JSON.parse(localStorage.getItem('r34.misiones:prueba')||'{}').nivel?.carreras||0);
+ok('la misión de carreras cuenta la carrera de historia',carr>=1,String(carr));
 await p.click('#salir2');await p.click('#ir-historia');
 const bloqueadas2=await p.locator('.historia-item.bloqueado').count();
 ok('tras ganar queda la 2ª desbloqueada',bloqueadas2===3,String(bloqueadas2));
