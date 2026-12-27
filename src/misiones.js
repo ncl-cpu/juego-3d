@@ -13,7 +13,7 @@ export function makeMisiones(usuario,alCumplir){
   let quien=null,d;
   function datos(){
     if(quien!==clave()){quien=clave();let v;try{v=JSON.parse(localStorage.getItem(quien));}catch{}
-      d={dinero:+v?.dinero||0,av:v?.av||{},nivel:v?.nivel||{},compras:v?.compras||[],equipo:v?.equipo||{}};}
+      d={dinero:+v?.dinero||0,av:v?.av||{},nivel:v?.nivel||{},compras:v?.compras||[],equipo:v?.equipo||{},historia:+v?.historia||0};}
     return d;
   }
   const guardar=()=>{if(d)try{localStorage.setItem(quien,JSON.stringify(d));}catch{}};
@@ -30,5 +30,8 @@ export function makeMisiones(usuario,alCumplir){
   function comprar(k,precio){if(tiene(k))return true;if(!usuario()||datos().dinero<precio)return false;d.dinero-=precio;d.compras.push(k);guardar();return true;}
   const equipo=coche=>datos().equipo[coche]||{};
   function equipar(coche,cat,id){datos();d.equipo[coche]={...equipo(coche),[cat]:id};guardar();}
-  return {sumar,guardar,tiene,comprar,equipo,equipar,lista:()=>MISIONES.map(info),get dinero(){return datos().dinero;}};
+  // modo historia: n es el índice de la carrera ganada; solo paga y desbloquea si era la siguiente pendiente
+  function completarHistoria(n,premio){datos();if(n>=d.historia){d.dinero+=premio;d.historia=n+1;guardar();}}
+  return {sumar,guardar,tiene,comprar,equipo,equipar,completarHistoria,lista:()=>MISIONES.map(info),
+    get dinero(){return datos().dinero;},get historia(){return datos().historia;}};
 }

@@ -3,7 +3,7 @@
 Memoria del proyecto. Leer antes de trabajar y actualizar al terminar cada cambio.
 
 ## Estado actual
-Juego jugable y probado (v8). Se llama **CubaDrift 🇨🇺** (antes Furia R34).
+Juego jugable y probado (v9). Se llama **CubaDrift 🇨🇺** (antes Furia R34).
 Web: repositorio público, GitHub Pages activo, dominio `cubadrift.pntr.dev` en `docs/CNAME` (**no borrar**; no comprobado desde la sesión).
 Artifact (privado, sigue en v1): https://claude.ai/artifact/1tv8GSuyHYqwLASu4nwpj2
 
@@ -66,7 +66,7 @@ Pedido a partir de un video de rallyvendetta.com: parecido en estilo, con botone
 - Pruebas: physics, controles, salas, modos, online y browser sin fallos. FPS en celular real sin medir.
 
 ## Decisiones
-- Etiqueta de versión en el menú: v5 (garaje y Supra).
+- Etiqueta de versión en el menú: v9 (se sube con cada función mayor; `test/modos.mjs` comprueba el texto).
 - Dos contrarrelojes (1 y 3 vueltas) y pantalla de Tiempos con los 5 mejores de cada una (`r34.tiempos` en el navegador). Solo se guardan carreras con todas las vueltas válidas.
 - El menú tiene un apartado de créditos (creador: maikkols, con enlace a Instagram).
 - Nombre del juego: CubaDrift 🇨🇺.
@@ -145,3 +145,32 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - El audio del motor sigue sin publicar (stash).
 
 **Siguiente tarea:** esperar indicación del dueño.
+
+## v9 (2026-12-27): Modo historia con carreras contra bots
+
+**Pedido:** en el Modo historia poner carreras contra bots (no contrarreloj); ignorar por ahora el tema de la licencia del Alfa y arreglar lo demás.
+
+**Hecho**
+- Modo historia: 5 carreras en orden (Ciudad, Bosque, Lago, Nevado, Ciudad) con 2 a 4 rivales de IA, 2 o 3 vueltas. Hay que llegar 1º para ganar el premio ($500, 650, 800, 1000, 1500) y desbloquear la siguiente; las ganadas se pueden repetir (sin premio).
+- `src/bots.js`: IA que sigue la línea central mirando por delante y frena según la curvatura (misma idea que el piloto automático de las pruebas); usa la misma física `Car` que el jugador. `skill` escala su velocidad (.86 a 1.08, con ±7% de variación por carrera).
+- `src/botcar.js`: coche sencillo para los rivales (pocos triángulos, no el modelo detallado) para no bajar el rendimiento en celular.
+- `src/main.js`: modo `historia` (`HISTORIA`, `startHistoria`, `pintaHistoria`), bots en `simulate()` y `draw()`, posición en vivo en el HUD (`#posicion`), rivales como puntos celestes en el minimapa, resultados con puesto y premio.
+- `src/misiones.js`: `historia` (carreras ganadas) y `completarHistoria(n, premio)`; solo paga si era la siguiente pendiente. Se guarda en el dispositivo por cuenta, con el dinero.
+- `src/index.html`: panel de historia con lista de carreras (bloqueadas con 🔒), `#posicion`, etiqueta v9.
+- `test/historia.mjs` (nueva) y `test/modos.mjs` (espera v9).
+
+**Pruebas reales (Chrome sin GPU):** physics, controles, tienda, historia sin fallos. modos.mjs: todo OK salvo "tiempos persisten", que **ya fallaba antes** de estos cambios (comprobado con git stash sobre v8; es la recarga con file://, ver v7). historia.mjs: panel con 5 carreras y 4 bloqueadas; el piloto automático gana la 1ª (1º de 3, +$500), se guarda el progreso y se desbloquea la 2ª. Capturas revisadas: resultados y HUD con "Posición 5/5" en la salida. online.mjs y browser.mjs se agotaron por tiempo en esta sesión (sin red a Supabase/Google); estres.mjs no se ejecutó.
+
+**Decisiones**
+- Sin choques entre coches (jugador y bots se atraviesan), como se decidió en el multijugador de v5; evita bloqueos y simplifica.
+- La carrera termina cuando el jugador completa sus vueltas; el puesto se calcula con la distancia total recorrida por cada uno en ese momento.
+- Los bots no se mueven durante la cuenta atrás, igual que el jugador.
+- Licencia del Alfa: el dueño pidió ignorarla por ahora; el riesgo sigue documentado arriba (v8).
+
+**Pendiente / sin hacer**
+- El balance de dificultad solo se probó con el piloto automático (gana 1ª carrera); falta que una persona juegue las 5 y ajuste `skill`.
+- Sin probar en celular real (FPS con 4 bots extra, controles), mando físico ni audio.
+- Audio v2 del motor sigue sin publicar (stash perdido con la sesión; pedir `cubadrift_sonido_v2.wav` otra vez).
+- Sin LOD; rondas de pulido 3–30 sin hacer.
+
+**Siguiente tarea:** que el dueño pruebe el Modo historia en su celular y diga si los rivales son muy fáciles o difíciles.

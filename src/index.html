@@ -55,6 +55,9 @@ button.sel{background:var(--oro);color:var(--vino);border-bottom-color:#a5760a}
 #lista-misiones b{color:#5dff8f}#lista-misiones i,#lista-misiones small{grid-column:1/-1}#lista-misiones i{height:5px;background:#0008;border-radius:3px;overflow:hidden}#lista-misiones u{display:block;height:100%;background:var(--oro)}
 #misiones{justify-content:safe center}#misiones h1{font-size:22px}
 #record{font-size:13px;color:var(--oro)}
+#historia-lista{display:flex;flex-direction:column;gap:6px;width:min(380px,92vw)}
+.historia-item{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;text-align:center}
+.historia-item small{font:600 12px system-ui,sans-serif;text-transform:none;opacity:.85}
 .pistas{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .pistas button{padding:4px 2px;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .pistas canvas{width:44px;height:44px;pointer-events:none}
@@ -80,7 +83,7 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 #hud{position:fixed;inset:0;pointer-events:none;z-index:2;text-shadow:0 1px 3px #000}
 #crono{position:absolute;left:50%;top:6px;transform:translateX(-50%);text-align:center;white-space:nowrap}
 #tiempo{font:400 36px/1 var(--titulo);font-style:italic;letter-spacing:1px;font-variant-numeric:tabular-nums;text-shadow:2px 3px 0 #000a}
-#vuelta,#mejor{font:400 13px var(--titulo);letter-spacing:1px;text-transform:uppercase}#mejor{color:var(--oro)}
+#vuelta,#mejor,#posicion{font:400 13px var(--titulo);letter-spacing:1px;text-transform:uppercase}#mejor{color:var(--oro)}#posicion{color:#7adfff}
 #nota{position:absolute;left:max(10px,env(safe-area-inset-left));top:8px;display:flex;align-items:flex-start;gap:6px}
 .senal{display:flex;flex-direction:column;align-items:center;width:clamp(58px,19vh,84px);animation:voltea .35s cubic-bezier(.3,1.5,.5,1)}
 .senal svg{width:100%;filter:drop-shadow(0 3px 3px #0009)}
@@ -158,7 +161,7 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 <button id="ver-tiempos" class="grande oro"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h12v2h4v3c0 3-2 5-4.500 5.200A6 6 0 0113 15.900V19h4v3H7v-3h4v-3.100a6 6 0 01-4.500-3.700C4 12 2 10 2 7V4h4zm0 4H4v1c0 1.500.8 2.6 2 3zm12 0v4c1.200-.4 2-1.500 2-3V6z"/></svg><span><b>Tops</b><small>Los mejores tiempos</small></span></button>
 <button id="ir-config" class="grande azul"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.700V10.300l2.600-.500.700-1.600L3.800 6l2.400-2.400 2.200 1.500 1.600-.700zM12 8.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z"/></svg><span><b>Configuraciones</b><small>Cuenta y gráficos</small></span></button>
 </div>
-<span id="version">v8</span></div>
+<span id="version">v9</span></div>
 <div id="correr" class="panel lateral" hidden><h1>¡A correr!</h1><p id="record"></p>
 <div class="pistas" id="pistas"></div><p id="pista-desc"></p>
 <div class="fila"><button id="libre">Libre</button><button id="una-vuelta">Crono 1 vuelta</button><button id="contrarreloj">Crono 3 vueltas</button></div>
@@ -167,14 +170,15 @@ input{font:16px system-ui,sans-serif;padding:9px 10px;border-radius:4px;border:2
 <p class="aviso" id="garaje-aviso"></p><button id="comprar-carro" hidden></button><button id="volver-garaje" class="sec volver">‹ Volver</button></div>
 <div id="tienda" class="panel lateral" hidden><h1>Tienda</h1><p class="cartera" id="tienda-dinero"></p><p id="tienda-carro"></p><div class="chips" id="cats"></div><div class="carros" id="items"></div>
 <p class="aviso" id="compra-aviso"></p><button id="comprar" hidden></button><button id="volver-tienda" class="sec volver">‹ Volver</button></div>
-<div id="historia" class="panel" hidden><h1>Modo historia</h1><p class="pronto">¡Próximamente!</p><button id="volver-historia" class="sec volver">‹ Volver</button></div>
+<div id="historia" class="panel lateral" hidden><h1>Modo historia</h1><p class="ayuda">Gana carreras contra pilotos de la IA para desbloquear la siguiente y ganar dinero. Hay que llegar 1º.</p>
+<div id="historia-lista"></div><button id="volver-historia" class="sec volver">‹ Volver</button></div>
 <div id="misiones" class="panel lateral" hidden><h1>Misiones</h1><p id="dinero"></p><ul id="lista-misiones"></ul><button id="volver-misiones" class="sec volver">‹ Volver</button></div>
 <div id="config" class="panel lateral" hidden><h1>Configuraciones</h1>
 <h2>Cuenta</h2><button id="ver-cuenta">Entrar o crear cuenta</button>
 <h2>Gráficos y sonido</h2><div class="par"><button id="calidad" class="sec">Calidad</button><button id="sonido" class="sec">Sonido: sí</button><button id="pantalla" class="sec">Pantalla completa</button><button id="ver-creditos" class="sec">Créditos</button></div>
 <p class="ayuda">Teclado: WASD o flechas, Espacio freno de mano, R reiniciar, C cámara, Esc pausa. Mando: gatillos, stick izquierdo, A freno de mano, Y reiniciar, X cámara, Start pausa.</p>
 <button id="volver-config" class="sec volver">‹ Volver</button></div>
-<div id="hud" hidden><div id="crono"><div id="vuelta"></div><div id="tiempo"></div><div id="mejor"></div></div>
+<div id="hud" hidden><div id="crono"><div id="vuelta"></div><div id="tiempo"></div><div id="mejor"></div><div id="posicion" hidden></div></div>
 <div id="puntos"></div><div id="nota"></div><div id="salida" hidden><div class="luces"><i></i><i></i><i></i></div><div id="numero"></div></div><div id="msg"></div><canvas id="mapa" width="120" height="120"></canvas>
 <div id="velbox"><span id="vel">0</span> km/h · <b id="marcha">1</b><div id="rpmbox"><div id="rpm"></div></div></div>
 <div id="botones"><button id="breset" title="Reiniciar coche">↺</button><button id="bcam" title="Cámara">📷</button><button id="bstats" title="Rendimiento">FPS</button><button id="bpausa" title="Pausa">❚❚</button></div>

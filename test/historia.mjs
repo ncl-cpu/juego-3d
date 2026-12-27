@@ -1,0 +1,40 @@
+// Prueba del modo historia (carreras contra bots) (ejecutar desde la raíz).
+import {createRequire} from 'module';const require=createRequire(import.meta.url);
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+const err=[],ok=(n,v,x='')=>console.log(v?'OK  ':'FALLA',n,x);
+const piloto=()=>{window.__pilot=()=>{const g=__juego,{car:c,T,keys:k}=g,q=T.project(c.p.x,c.p.z,c.hint),v=Math.max(c.speed,0),a=T.pointAt(q.s+8+v*.6),f=c.axis(0,0,1),l=c.axis(1,0,0),dx=a.x-c.p.x,dz=a.z-c.p.z,ang=Math.atan2(dx*l.x+dz*l.z,dx*f.x+dz*f.z);
+  let vm=26;for(let d=10;d<70;d+=10){const u=T.pointAt(q.s+d),w=T.pointAt(q.s+d+10),cu=Math.acos(Math.min(1,u.tx*w.tx+u.tz*w.tz))/10;vm=Math.min(vm,Math.sqrt(8/Math.max(cu,1e-4)+10*(d-10)));}
+  k.KeyA=ang>.06;k.KeyD=ang<-.06;k.KeyW=v<vm;k.KeyS=v>vm+3;};};
+const c=await b.newContext({viewport:{width:1280,height:720}}),p=await c.newPage();p.setDefaultTimeout(150000);
+p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()==='error'&&err.push(m.text()));
+const J=f=>p.evaluate(f), info=()=>J(()=>__juego.info);
+await p.addInitScript(()=>localStorage.setItem('r34.sesion','{"nombre":"prueba","token":"t"}'));
+await p.route('**/rest/v1/rpc/*',r=>r.abort());
+await p.goto('file://'+process.cwd()+'/dist/index.html');await p.waitForFunction(()=>window.__juego);
+await p.click('#empezar');await p.waitForTimeout(500);
+await p.click('#ir-historia');
+ok('panel historia visible',await p.isVisible('#historia'));
+const items=await p.locator('.historia-item').count();
+ok('5 carreras listadas',items===5,String(items));
+const bloqueadas=await p.locator('.historia-item.bloqueado').count();
+ok('solo la 1ª desbloqueada',bloqueadas===4,String(bloqueadas));
+await p.click('#volver-historia');
+// carrera 1: 2 rivales más lentos que el piloto automático (skill .86) -> debería ganarla
+await J(()=>__juego.startHistoria(0));
+ok('arranca en modo historia',(await info()).mode==='historia');
+await J(piloto);await J(()=>__juego.avanzar(400,window.__pilot));
+const f=await info();
+ok('termina la carrera',f.state==='done',JSON.stringify(f));
+const h=f.historia;
+ok('info de historia tiene 2 rivales',h&&h.botState.length===2,JSON.stringify(h));
+await p.screenshot({path:'/tmp/historia-resultado.png'});
+const gano=(await p.textContent('#tabla')).includes('Victoria');
+ok('el piloto automático gana la 1ª carrera (rivales más lentos)',gano,await p.textContent('#tabla'));
+const nivel=await J(()=>JSON.parse(localStorage.getItem('r34.misiones:prueba')||'{}').historia||0);
+ok('progreso guardado (nivel 1 desbloqueado)',nivel===1,String(nivel));
+await p.click('#salir2');await p.click('#ir-historia');
+const bloqueadas2=await p.locator('.historia-item.bloqueado').count();
+ok('tras ganar queda la 2ª desbloqueada',bloqueadas2===3,String(bloqueadas2));
+await c.close();
+console.log('errores:',err.length?err:'ninguno');await b.close();
