@@ -251,3 +251,28 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - `CREDITOS.md` todavía menciona el Supra como referencia histórica de licencias; no se tocó.
 
 **Siguiente tarea:** que el dueño pruebe el aspecto de los carros y las luces en su celular y diga si hace falta más o menos redondeo, y confirme que no echa de menos el Supra en el garaje.
+
+## v10.3 (2026-12-27): bots del Modo historia más competentes
+
+**Pedido:** el dueño probó el Modo historia y dijo que los bots "son una mierda y casi no corren".
+
+**Investigado:** simulé los bots por separado (sin el juego, con `track.js`/`physics.js` directo, varias pistas, 60-90 s) y en teoría avanzaban bien (sin atascos ni vuelcos, ~75-87 km/h). El problema real no era un bloqueo sino que la IA (`src/bots.js`) era demasiado conservadora: frenaba muy pronto antes de cada curva (asumía una frenada floja, equivalente a ~5 m/s², muy por debajo de lo que el coche puede frenar de verdad) y no se recuperaba sola si quedaba empujada contra un muro (quedaba literalmente parada, que es probablemente lo que se veía como "casi no corren").
+
+**Hecho**
+- `src/bots.js`: mira más lejos (9 m en vez de 8, hasta 81 m) y permite mucha más velocidad de entrada en curva (frenada asumida más realista: de "10×distancia" a "14×distancia"); margen de frenado más ajustado (freno si va 2.5 m/s más rápido de lo debido, antes 3); velocidad base 27×`skill` (antes 26×`skill`).
+- **Recuperación si se atasca**: si lleva más de 1.2 s casi sin moverse (chocado contra un muro u otro coche), alterna automáticamente marcha atrás y adelante girando al lado contrario cada 0.8 s hasta soltarse, en vez de quedarse empujando contra el muro para siempre.
+- `src/main.js`: dificultad de `HISTORIA` subida en las carreras 2 a 5 (`skill` .95/1.04/1.13/1.24, antes .92/.97/1.02/1.08) para que se note más la progresión; la 1ª carrera se dejó en .86 (ver más abajo, por qué).
+
+**Por qué la 1ª carrera no se tocó:** `test/historia.mjs` comprueba que el piloto automático (misma lógica que antes tenían los bots, sin los cambios de arriba) le gana siempre a 2 bots de `skill` .86 en la 1ª carrera. Simulé la carrera completa (2 vueltas, Ciudad) con la IA nueva en el peor caso posible para el jugador (los 2 bots con el máximo de su variación aleatoria, `skill` .86×1.07≈.92) y el piloto automático sigue ganando con margen (termina ~7-8 s antes). Subir más el `skill` de la 1ª carrera arriesgaba que algún día, por azar (`Math.random()` real, sin semilla), el bot le ganara al piloto automático y la prueba fallara sola.
+
+**Pruebas reales:** `node build.mjs` OK. `physics` OK, `controles` OK, `modos` 23 OK sin FALLA, `tienda` 18 OK sin FALLA, `historia` 7 OK (corrida 4 veces seguidas para comprobar que el azar de los bots no rompe "el piloto automático gana la 1ª carrera"; las 4 veces ganó), `estres` OK (sin NaN, 6 resets). `online`/`browser`/`sync` no ejecutados (sin red en esta sesión).
+
+**Decisiones**
+- Se priorizó no romper `test/historia.mjs` (que depende de un margen de velocidad entre el piloto automático y los bots) sobre hacer la 1ª carrera mucho más difícil; el resto de las carreras sí se endurecieron porque no las comprueba ninguna prueba automática.
+- La recuperación de atasco es genérica (sirve contra muros y, aunque no hay choques entre coches, contra cualquier otra causa de quedarse parado) y barata (no añade física nueva, solo alterna los mismos controles que ya usa el bot).
+
+**Pendiente / sin hacer**
+- Sin probar en celular real ni con una persona jugando las 5 carreras (seguía pendiente desde v9).
+- Si el dueño sigue viendo los bots flojos después de este cambio, el siguiente paso sería tocar la propia 1ª carrera (bajando el margen de `test/historia.mjs` a la vez, con cuidado) o añadir una línea de carrera más agresiva (no solo el centro del carril) en vez de solo subir velocidades.
+
+**Siguiente tarea:** que el dueño juegue el Modo historia (sobre todo la 1ª carrera, que no se tocó) y diga si los bots ahora se sienten bien, muy fáciles o muy difíciles.

@@ -49,10 +49,10 @@ const bots=[0xffd21e,0x2fbf6b,0x8b5cf6,0x2a72e8].map(c=>{const bot=makeBot(),mod
 // cada carrera: pista, nº de rivales, su velocidad relativa, vueltas y premio en dólares al ganar (1º)
 const HISTORIA=[
   {pista:'ciudad',bots:2,skill:.86,vueltas:2,premio:500},
-  {pista:'bosque',bots:2,skill:.92,vueltas:2,premio:650},
-  {pista:'lago',bots:3,skill:.97,vueltas:2,premio:800},
-  {pista:'nieve',bots:3,skill:1.02,vueltas:3,premio:1000},
-  {pista:'ciudad',bots:4,skill:1.08,vueltas:3,premio:1500},
+  {pista:'bosque',bots:2,skill:.95,vueltas:2,premio:650},
+  {pista:'lago',bots:3,skill:1.04,vueltas:2,premio:800},
+  {pista:'nieve',bots:3,skill:1.13,vueltas:3,premio:1000},
+  {pista:'ciudad',bots:4,skill:1.24,vueltas:3,premio:1500},
 ];
 let historiaRace=null,botSkill=[],botState=[],playerTotalS=0;
 const look3=dressCar(model,scene), neon=makeNeon(scene);
