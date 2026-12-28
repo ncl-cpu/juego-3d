@@ -229,3 +229,25 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - Causa de "se ve igual" en el móvil: el móvil usa `media`, que no tenía postproceso. Ahora `media` usa `post:'lite'` (`gfx/post.js`): una pasada sin MSAA, bloom ni AO, con color/ACES/saturación/viñeta y calima (STEPS 3).
 - Pruebas reales: physics OK, controles OK, modos 23 OK sin FALLA (ruido ERR_FAILED por falta de red). Capturas en Media revisadas (software). Sin medir FPS en teléfono real; el auto-ajuste baja de calidad si va lento.
 - Pendiente: look de la imagen de referencia (nubes con rayos de sol, vegetación densa, charcos reflectantes, montañas verdes).
+
+## v10.2 (2026-12-27): se quita el Supra, coches menos "cuadrados", luces con dispersión interna
+**Pedido:** (1) aplicar/revisar ruido procedural, mapa de normales, mapa de rugosidad, oclusión ambiental, sombra direccional suave, subsurface scattering, reflejo planar, cáusticas de agua, luz de borde (fresnel), niebla volumétrica, bloom y ACES; (2) que los carros propios no se vean cuadrados, pulirlos para que sean más realistas; (3) quitar el Supra.
+- Revisado: de la lista, todo menos "subsurface scattering" ya estaba hecho (ruido en `gfx/textures.js`, normal/roughness map en `gfx/textures.js`/`world.js`, AO y niebla volumétrica y bloom y ACES en `gfx/post.js`, sombra suave en `main.js`/`effects.js`, reflejo planar y cáusticas en `gfx/water.js`, luz de borde en `gfx/carlook.js`). Añadido lo que faltaba:
+  - **Subsurface scattering (aprox.)**: los faros, pilotos traseros e intermitentes (`head`/`red`/`amber` en `car.js` y `carros.js`) pasan a `MeshPhysicalMaterial` con `transmission`+`thickness`+`attenuationColor`, para que la luz "cale" en el plástico en vez de verse opaco y plano.
+- **Carros menos cuadrados**: `car.js` añade `roundedBoxGeometry(w,h,d,r)` (perfil redondeado + bisel con `ExtrudeGeometry`, poca geometría) y un helper `rbox`, usado en `car.js` (R34: parachoques delante/detrás, splitter, difusor, retrovisor, faldón, toma de aire del techo) y `carros.js` (Almendrón, Guajiro, Rayo y los alerones de tienda: parachoques/paragolpes, faldones, caja de la pickup, tabla del alerón). Los adornos finos (manijas, molduras, parrillas) se dejaron como cajas simples: no se nota y no vale la pena el coste.
+- **Se quita el Supra**: `src/supra-data.js` y `tools/supra.py` borrados; `src/supra.js` solo exporta `addAlfa`; quitado de `src/tienda.js` (catálogo), `src/main.js` (import, visibilidad en el garaje, ruedas, luz de freno) y del crédito en `src/index.html`. El Alfa 155 sigue igual. No se tocó `CREDITOS.md` (detalle histórico de licencias).
+- `test/tienda.mjs`: la prueba de carros en el garaje ahora espera 5 (antes 6, con Supra) y ya no prueba el `id` `supra`.
+
+**Pruebas reales:** `node build.mjs` OK (2149 KB). `physics` OK, `controles` OK (4 tamaños), `modos` 23 OK (solo ruido `ERR_FAILED` por red cortada a propósito, igual que en v9/v10), `tienda` OK (18, incluida "5 carros y 3 bloqueados"; capturas de los 5 carros revisadas: Almendrón, R34, etc. con los paneles redondeados y sin Supra en el garaje), `historia` OK (7), `estres` OK (sin NaN, 6 resets). `online`/`browser`/`sync` no ejecutados (sin red a Supabase/Google en esta sesión).
+
+**Decisiones**
+- El subsurface scattering se aproximó con `transmission`+`thickness` de `MeshPhysicalMaterial` (soporte nativo de three.js) en vez de un shader propio: más barato y ya "cala" visualmente la luz en las ópticas.
+- Redondeo aplicado solo a los paneles grandes y visibles (parachoques, faldones, difusor, retrovisor, alerones, caja del Guajiro); las piezas pequeñas se dejaron como cajas para no complicar ni subir el coste de más de la cuenta.
+- El R34 también se pulió (aunque no es de los "tres nuevos") porque también es un modelo propio generado por código y tenía los mismos paneles cuadrados.
+
+**Pendiente / sin hacer**
+- No se vio en un celular real ni se midió FPS con las geometrías nuevas (deberían pesar poco: pocos segmentos de bisel).
+- Si se pide, se puede redondear también piezas pequeñas (manijas, molduras) o afinar el radio por carro.
+- `CREDITOS.md` todavía menciona el Supra como referencia histórica de licencias; no se tocó.
+
+**Siguiente tarea:** que el dueño pruebe el aspecto de los carros y las luces en su celular y diga si hace falta más o menos redondeo, y confirme que no echa de menos el Supra en el garaje.

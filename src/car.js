@@ -4,6 +4,16 @@ import * as THREE from '../vendor/three.module.js';
 import {SPEC} from './physics.js';
 const lerp=(a,b,t)=>a+(b-a)*t;
 function quad(pos,a,b,c,d){pos.push(...a,...b,...c,...a,...c,...d);}
+// caja con bordes redondeados (perfil + bisel), para que los paneles no se vean cuadrados
+export function roundedBoxGeometry(w,h,d,r){
+  r=Math.max(.004,Math.min(r??Math.min(w,h,d)*.3,w/2-.004,h/2-.004,d/2-.004));
+  const hw=w/2-r,hh=h/2-r,s=new THREE.Shape();
+  s.absarc(hw,hh,r,0,Math.PI/2,false);s.absarc(-hw,hh,r,Math.PI/2,Math.PI,false);
+  s.absarc(-hw,-hh,r,Math.PI,Math.PI*1.5,false);s.absarc(hw,-hh,r,Math.PI*1.5,Math.PI*2,false);
+  const depth=Math.max(.004,d-2*r);
+  const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:3,curveSegments:4});
+  g.translate(0,0,r-d/2);g.computeVertexNormals();return g;
+}
 // Superficie entre secciones transversales: cada sección es una lista de [x,y] a una z.
 export function loft(secs,mat,caps=true){
   const pos=[];
@@ -48,11 +58,15 @@ export function makeCar(){
   const M=(c,o={})=>{const {P,...r}=o;return new (P?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial)({color:c,roughness:.5,metalness:.2,side:THREE.DoubleSide,...r});};
   const paint=M(0x1a5cd6,{metalness:.55,roughness:.32,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.3,P:1}), glass=M(0x0d1620,{metalness:.9,roughness:.04,envMapIntensity:1.6,P:1,clearcoat:1,clearcoatRoughness:0}),
     black=M(0x0c0d10,{roughness:.8}), chrome=M(0xc9ced6,{metalness:.9,roughness:.25}), rim=M(0xd6a22a,{metalness:.8,roughness:.3}), white=M(0xf2f4f7,{metalness:.3,roughness:.35}), lamp=M(0xfff6d0,{emissive:0xbba860,roughness:.15}),
-    head=M(0xf4f8ff,{emissive:0x8899aa,roughness:.1}), red=M(0xd1101c,{emissive:0x500004}), amber=M(0xff9a10,{emissive:0x442200}),
+    // luces: plástico traslúcido (dispersión interna aprox. con transmission+thickness) para que la luz "cale" en vez de verse opaco
+    head=M(0xf4f8ff,{emissive:0x8899aa,roughness:.1,transmission:.45,thickness:.4,ior:1.45,attenuationColor:0xaebcff,attenuationDistance:.3,P:1}),
+    red=M(0xd1101c,{emissive:0x500004,transmission:.5,thickness:.35,ior:1.45,attenuationColor:0xff3b3b,attenuationDistance:.2,P:1}),
+    amber=M(0xff9a10,{emissive:0x442200,transmission:.5,thickness:.35,ior:1.45,attenuationColor:0xffb347,attenuationDistance:.2,P:1}),
     seat=M(0x2a2d36,{roughness:.95});
   const root=new THREE.Group(), body=new THREE.Group();root.add(body);
   const add=(m,x=0,y=0,z=0,p=body)=>{m.position.set(x,y,z);p.add(m);return m;};
   const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  const rbox=(w,h,d,m,r)=>new THREE.Mesh(roundedBoxGeometry(w,h,d,r),m);
   // carrocería inferior: z, media anchura, altura del hombro, altura central
   const K=[[-2.27,.74,.30,.31],[-2.2,.84,.36,.37],[-1.7,.90,.37,.39],[-1.33,.93,.36,.37],[-.9,.90,.30,.31],
     [0,.875,.28,.30],[.75,.875,.27,.30],[1.33,.92,.23,.27],[1.8,.88,.17,.21],[2.2,.83,.10,.13],[2.3,.74,.04,.07]];
@@ -74,7 +88,7 @@ export function makeCar(){
   body.add(loft([roofSec(-1.42,.8,.7,.37),roofSec(-.78,.79,.6,.74),roofSec(-.2,.8,.63,.79),roofSec(.28,.8,.61,.75),roofSec(.98,.79,.7,.30)],glass));
   // techo y pilares pintados
   body.add(loft([{z:-.8,p:[[.615,.73],[.54,.766],[0,.792],[-.54,.766],[-.615,.73]]},{z:-.2,p:[[.645,.775],[.56,.815],[0,.84],[-.56,.815],[-.645,.775]]},{z:.3,p:[[.625,.737],[.54,.774],[0,.8],[-.54,.774],[-.625,.737]]}],white,false));
-  add(box(.34,.07,.3,white),0,.855,-.05);add(box(.28,.04,.03,black),0,.855,.105); // toma de aire del techo
+  add(rbox(.34,.07,.3,white,.025),0,.855,-.05);add(box(.28,.04,.03,black),0,.855,.105); // toma de aire del techo
   const bar=(a,b,th,m)=>{const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),o=box(th,th,va.distanceTo(vb),m);
     o.position.copy(va).add(vb).multiplyScalar(.5);o.lookAt(vb);body.add(o);return o;};
   for(const s of [1,-1]){
@@ -84,8 +98,8 @@ export function makeCar(){
     bar([s*.885,.22,.72],[s*.88,-.27,.72],.012,black);   // línea de puerta
     bar([s*.885,.24,-.55],[s*.885,-.27,-.55],.012,black);
     add(box(.04,.035,.17,black),s*.89,.13,-.32);          // manija
-    add(box(.2,.11,.14,paint),s*.95,.36,.72);             // retrovisor
-    add(box(.1,.12,1.75,paint),s*.86,-.31,0);             // faldón
+    add(rbox(.2,.11,.14,paint,.035),s*.95,.36,.72);       // retrovisor
+    add(rbox(.1,.12,1.75,paint,.04),s*.86,-.31,0);        // faldón
     // faro delantero rasgado
     const h=add(box(.4,.085,.07,head),s*.5,.055,2.285);h.rotation.z=s*.09;h.rotation.y=s*.16;
     add(box(.11,.05,.06,amber),s*.74,.065,2.25).rotation.y=s*.45;
@@ -105,12 +119,12 @@ export function makeCar(){
   add(box(.5,.11,.08,black),0,.045,2.3);                    // parrilla
   for(const y of [.02,.065]) add(box(.5,.008,.02,chrome),0,y,2.345);
   add(box(.07,.04,.02,red),0,.045,2.35);
-  add(box(1.66,.2,.22,paint),0,-.14,2.2);                   // parachoques delantero
-  add(box(.9,.13,.04,black),0,-.17,2.315);                  // toma de aire
-  for(const s of [1,-1]) add(box(.24,.09,.04,black),s*.66,-.15,2.31);
-  add(box(1.7,.05,.3,black),0,-.29,2.18);                   // splitter
-  add(box(1.74,.2,.2,paint),0,-.13,-2.2);                   // parachoques trasero
-  add(box(1.2,.14,.14,black),0,-.29,-2.21);                 // difusor
+  add(rbox(1.66,.2,.22,paint,.06),0,-.14,2.2);               // parachoques delantero
+  add(rbox(.9,.13,.04,black,.02),0,-.17,2.315);              // toma de aire
+  for(const s of [1,-1]) add(rbox(.24,.09,.04,black,.015),s*.66,-.15,2.31);
+  add(rbox(1.7,.05,.3,black,.025),0,-.29,2.18);              // splitter
+  add(rbox(1.74,.2,.2,paint,.06),0,-.13,-2.2);               // parachoques trasero
+  add(rbox(1.2,.14,.14,black,.03),0,-.29,-2.21);             // difusor
   add(box(.42,.13,.02,head),0,.0,-2.305);                   // matrícula en blanco
   const ex=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.25,14,1,true),chrome);ex.rotation.x=Math.PI/2;add(ex,-.55,-.29,-2.29);
   // equipo de rally: barra de focos y faldillas

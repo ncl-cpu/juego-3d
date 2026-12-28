@@ -12,7 +12,7 @@ await p.addInitScript(()=>{localStorage.setItem('r34.sesion','{"nombre":"prueba"
 await p.goto('http://localhost/juego');await p.waitForFunction(()=>window.__juego,null,{timeout:60000});
 const wait=ms=>p.waitForTimeout(ms),shot=n=>p.screenshot({path:`${out}/${n}.png`}),txt=s=>p.textContent(s),dinero=()=>p.evaluate(()=>__juego.misiones.dinero);
 await p.click('#empezar');await wait(2500);await shot('menu');
-await p.click('#ir-garaje');ok('6 carros y 3 bloqueados',(await p.locator('#carros [data-coche]').count())===6&&(await p.locator('#carros .bloqueado').count())===3);
+await p.click('#ir-garaje');ok('5 carros y 3 bloqueados',(await p.locator('#carros [data-coche]').count())===5&&(await p.locator('#carros .bloqueado').count())===3);
 for(const id of ['almendron','guajiro','rayo','alfa']){
   await p.click(`[data-coche=${id}]`);const antes=await dinero();ok(id+' se prueba sin cobrar',await p.isVisible('#comprar-carro'));
   await p.click('#comprar-carro');ok(id+' comprado',(await dinero())<antes&&(await txt(`[data-coche=${id}] small`))==='Seleccionado');await wait(1800);await shot('carro-'+id);
@@ -26,7 +26,7 @@ ok('saldo tras mejoras',(await dinero())===1700,await dinero());await wait(2000)
 await p.click('#cat-neon');await p.click('[data-item=arco]');await p.click('#comprar');ok('sin dinero no compra',(await txt('#compra-aviso')).includes('faltan')&&(await dinero())===1700);
 for(const al of ['gt','cola','sin']){await p.click('#cat-aleron');await p.click(`[data-item=${al}]`);await wait(900);await shot('aleron-'+al);}
 await p.click('#volver-tienda');await p.click('#ir-garaje');
-for(const id of ['r34','supra','almendron','guajiro']){await p.click(`[data-coche=${id}]`);await wait(1800);await shot('carro-'+id);}
+for(const id of ['r34','almendron','guajiro']){await p.click(`[data-coche=${id}]`);await wait(1800);await shot('carro-'+id);}
 await p.click('#volver-garaje');await p.reload();await p.waitForFunction(()=>window.__juego,null,{timeout:60000});await p.click('#empezar');await p.click('#ir-garaje');
 ok('se conserva tras recargar',(await txt('[data-coche=guajiro] small'))==='Seleccionado'&&(await dinero())===1700);
 await p.click('#volver-garaje');await p.click('#ir-correr');await p.click('#libre');await p.keyboard.down('KeyW');await wait(3000);await shot('conduciendo');

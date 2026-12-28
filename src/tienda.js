@@ -2,7 +2,6 @@
 // Precios pensados con las misiones: el nivel 1 completo da $1700 y cada nivel paga más.
 export const CARROS=[
   {id:'r34',nombre:'Skyline R34',precio:0,propio:true},
-  {id:'supra',nombre:'Supra MK4',precio:0},
   {id:'almendron',nombre:'Almendrón 57',precio:2500,propio:true},
   {id:'guajiro',nombre:'Guajiro 4x4',precio:4500,propio:true},
   {id:'rayo',nombre:'Rayo',precio:7000,propio:true},

@@ -2,7 +2,7 @@ import * as THREE from '../vendor/three.module.js';
 import {Car,DT,SPEC} from './physics.js';
 import * as T from './track.js';
 import {makeCar} from './car.js';
-import {addSupra,addAlfa} from './supra.js';
+import {addAlfa} from './supra.js';
 import {addCarros,makeNeon} from './carros.js';
 import {CARROS,MEJORAS} from './tienda.js';
 import {makeMisiones} from './misiones.js';
@@ -43,7 +43,7 @@ const world=makeWorld(scene,water), car=new Car(), model=makeCar(), fx=makeEffec
 scene.add(model.root);
 // garaje: todos los carros comparten física y solo cambia lo que se ve
 const deR34=[],ruedas=[];model.body.traverse(o=>o.isMesh&&!model.aleron.includes(o)&&deR34.push(o));model.wheels.forEach(w=>w.piv.traverse(o=>o.isMesh&&ruedas.push(o)));
-const supra=addSupra(model), alfa=addAlfa(model), propios=addCarros(model);
+const alfa=addAlfa(model), propios=addCarros(model);
 // ---- modo historia: rivales con IA (coches simples, sin el detalle del del jugador) ----
 const bots=[0xffd21e,0x2fbf6b,0x8b5cf6,0x2a72e8].map(c=>{const bot=makeBot(),model=makeBotCar(c);model.root.visible=false;scene.add(model.root);return {bot,model};});
 // cada carrera: pista, nº de rivales, su velocidad relativa, vueltas y premio en dólares al ganar (1º)
@@ -61,11 +61,11 @@ let humoColor=0xdddddd;
 // enseña un carro con sus mejoras (sirve también para probar antes de comprar)
 function vestir(id,eq){
   const propio=propios[id],de=k=>MEJORAS[k].items.find(i=>i.id===eq[k])||MEJORAS[k].items[0];
-  for(const m of deR34)m.visible=id==='r34';for(const m of supra.meshes)m.visible=id==='supra';for(const m of alfa.meshes)m.visible=id==='alfa';
+  for(const m of deR34)m.visible=id==='r34';for(const m of alfa.meshes)m.visible=id==='alfa';
   for(const [k,c] of Object.entries(propios)){for(const m of c.meshes||[])m.visible=id===k;for(const m of c.aros||[])m.visible=id===k;
     for(const [al,list] of Object.entries(c.alerones))for(const m of list)m.visible=id===k&&de('aleron').id===al;}
   for(const m of model.aleron)m.visible=id==='r34'&&de('aleron').id==='fabrica';
-  for(const m of ruedas)m.visible=id!=='supra'&&id!=='alfa';
+  for(const m of ruedas)m.visible=id!=='alfa';
   if(propio){propio.paint.color.setHex(de('pintura').color??fabrica[id]);model.rim.color.setHex(de('llantas').color);}
   neon.set(de('neon').color);humoColor=de('humo').color;
 }
@@ -441,7 +441,7 @@ function draw(a,dt){
   model.root.position.lerpVectors(prev.p,car.p,a);model.root.quaternion.slerpQuaternions(prev.q,car.q,a);
   car.wheels.forEach((w,i)=>{const m=model.wheels[i];m.piv.position.y=(w.contact?w.comp:0)-SPEC.rest;
     m.piv.rotation.y=w.front?car.steer:0;m.spin.rotation.x=w.spin;});
-  const inp=input();const luz=inp.brake>0||inp.handbrake?5:1;model.tail.emissiveIntensity=luz;for(const m of [...supra.tails,...alfa.tails])m.emissiveIntensity=luz;
+  const inp=input();const luz=inp.brake>0||inp.handbrake?5:1;model.tail.emissiveIntensity=luz;for(const m of alfa.tails)m.emissiveIntensity=luz;
   if(mode==='historia'){
     for(let i=0;i<historiaRace.bots;i++){
       const {bot,model:bm}=bots[i];
