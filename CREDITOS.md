@@ -10,4 +10,11 @@
 ## Modelo del Alfa
 "AC - Alfa Romeo 155 V6 TI [FREE]" por D3DARTM (https://sketchfab.com/D3DARTM), licencia Sketchfab Standard (https://sketchfab.com/licenses). Fuente: https://sketchfab.com/3d-models/ac-alfa-romeo-155-v6-ti-free-9ddd7288e623478685443145e0705cdf . Cambios: sin interior, simplificado y convertido (`tools/alfa.py`). No es obra de CubaDrift ni se puede reutilizar desde este repositorio.
 - "Alfa Romeo" es marca de su propietario.
+
+## Modelo del Skyline R34 (nuevo, v14.2)
+"Nissan Skyline GT-R R34" por Ilya (Sketchfab), licencia CC BY 4.0. Cambios: simplificado y convertido (`tools/modelo.py`). Sustituye al modelo procedural anterior (código sin borrar, ver `src/car.js`).
+
+## Modelo del Mazda RX-7 (nuevo, v14.2)
+"Mazda RX7 Stylised" por SheldonJ99 (Sketchfab), licencia CC BY 4.0. Cambios: simplificado y convertido (`tools/modelo.py`).
+- Nota: faltan las URL de Sketchfab exactas de estos dos modelos en los apuntes de la sesión que los añadió; confirmarlas y completarlas aquí.
 - Almendrón 57, Guajiro 4x4 y Rayo son diseños originales de CubaDrift.

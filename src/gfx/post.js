@@ -72,7 +72,7 @@ export function makePost(renderer){
   function ensure(){
     renderer.getDrawingBufferSize(size);const w=Math.max(8,size.x|0),h=Math.max(8,size.y|0);
     if(main&&main.width===w&&main.height===h)return;
-    free();main=new THREE.WebGLRenderTarget(w,h,{type:lite?THREE.UnsignedByteType:THREE.HalfFloatType,samples:lite?0:4,depthTexture:new THREE.DepthTexture(w,h)});
+    free();main=new THREE.WebGLRenderTarget(w,h,{type:lite?THREE.UnsignedByteType:THREE.HalfFloatType,samples:lite?2:4,depthTexture:new THREE.DepthTexture(w,h)});
     chain=lite?[]:[1,2,3,4].map(i=>new THREE.WebGLRenderTarget(Math.max(1,w>>i),Math.max(1,h>>i),{type:THREE.HalfFloatType,depthBuffer:false}));
   }
   const pass=(mat,target)=>{quad.material=mat;renderer.setRenderTarget(target);renderer.render(scene,cam);};

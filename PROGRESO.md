@@ -276,3 +276,122 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - Si el dueño sigue viendo los bots flojos después de este cambio, el siguiente paso sería tocar la propia 1ª carrera (bajando el margen de `test/historia.mjs` a la vez, con cuidado) o añadir una línea de carrera más agresiva (no solo el centro del carril) en vez de solo subir velocidades.
 
 **Siguiente tarea:** que el dueño juegue el Modo historia (sobre todo la 1ª carrera, que no se tocó) y diga si los bots ahora se sienten bien, muy fáciles o muy difíciles.
+
+## v11 (2026-12-27): estilo cómic nocturno
+**Pedido:** que el juego se vea gráficamente como una captura enviada por el dueño (dibujo plano, contornos, noche, pinos, farolas).
+**Hecho:** `src/world.js` (todas las pistas de noche con la paleta `NOCHE`, pinos facetados en vez de palmeras/copas, línea amarilla, muros tipo guardarraíl, farolas, estrellas, ventanas encendidas); `src/gfx/post.js` (contornos por profundidad y tonos escalonados; Media pasa a HalfFloat para evitar bandas). Suelo bajado a y=-0.25: antes tapaba la carretera del Lago en Media. Etiqueta v11 (`src/index.html`, `test/modos.mjs`, `docs/index.html`).
+**Pruebas (Chromium sin GPU):** physics terminó sin error; controles 32 OK; historia OK; capturas revisadas. modos: cortado por tiempo tras 19 OK, con FALLA en "tiempos persisten" (ya conocida) y "chico tiempos vacío" (sin investigar). No ejecutadas: tienda, estres, online, browser, sync. FPS en celular real sin medir.
+**Decisiones:** solo gráficos; no se añadió embrague ni caja manual. La calidad Baja no tiene contornos. Se pierde el aspecto de día/atardecer y las palmeras (recuperables quitando `NOCHE`).
+**Siguiente tarea:** subir estos cambios a GitHub (no hubo credenciales) y que el dueño pruebe en su celular.
+
+## v12 (2026-12-27): anime, carro blanco y cuenta opcional
+**Pedido:** estilo anime con contornos negros marcados, primer carro blanco como dibujado, quitar la obligación de cuenta.
+**Hecho:** contornos más gruesos (`gfx/post.js`) y casco invertido negro en el carro (`main.js`); R34 blanco sin vinilos (`car.js`); asfalto sin grietas; se puede correr y comprar sin cuenta; al entrar por primera vez la cuenta hereda lo del invitado si no tenía datos locales (`misiones.js`). Etiqueta v12.
+**Pruebas:** ver historia.mjs y capturas como invitado. `test/online.mjs` actualizado pero sin ejecutar. La herencia invitado→cuenta no se probó. Sin celular real.
+**Siguiente tarea:** subir a GitHub y probar en celular.
+
+## v13 (2026-12-27): 4 pistas nuevas/limpias, sin dinero, top de derrape
+**Pedido:** quitar Alfa, Guajiro y Almendrón; polvo de derrape anime; quitar precios y dinero; menos puntos por derrape y Tops con "Tiempos" y "Puntos de derrape"; solo Ciudad como mapa antiguo y mapas de estilo japonés sin referencias a Japón.
+**Hecho:** pistas Ciudad, Puerto de Montaña, Valle en Flor, Puerto Neón (`track.js`, `world.js`); nube de humo de dibujo (`effects.js`); carros R34 y Rayo, todo gratis; sin menú Misiones; derrape puntúa menos (x5 en vez de x12) y el top guarda el mejor derrape seguido; Historia usa las pistas nuevas y no da dinero. Borrados `src/supra.js`, `src/alfa-data.js`, `tools/alfa.py`.
+**Interpretación:** "el de puntos" se entendió como la economía de misiones; los puntos de derrape se conservan.
+**Pendiente:** ejecutar `supabase/v13.sql` en Supabase (sin él, el top online no acepta las pistas nuevas ni el derrape; no probado contra una base real). `test/tienda.mjs`, `modos.mjs`, `online.mjs`, `browser.mjs`, `sync.mjs` pueden fallar por referirse a lo quitado: actualizarlos. Queda código muerto de misiones/compras.
+**Pruebas:** physics y historia OK; derrape puntúa y se guarda; capturas revisadas (Puerto de Montaña, Valle en Flor, Puerto Neón, menú, Tops). Sin celular real.
+
+## v14 (2026-12-27): vuelve el Alfa, sale el Rayo, Ultra optimizado
+**Pedido:** quitar el Rayo, recuperar el Alfa, optimizar (sobre todo Ultra) sin perder calidad, más caricatura y carro sin reflejos.
+**Hecho:** carros R34 y Alfa; `carlook.js` sin reflejos, clearcoat ni transmisión y con sombreado de dos tonos; Ultra con sombras 2048, distancia 800, AO 11, niebla 8 pasos, reflejo del agua .55 (`main.js`).
+**Medido (Ultra, Ciudad, R34, Chromium sin GPU):** draw calls 718→415, triángulos 568k→331k. Los FPS en hardware real no se midieron.
+**Nota:** la licencia del Alfa (ver v8) sigue pendiente. `test/tienda.mjs` sigue desactualizado.
+**Siguiente tarea:** probar en celular y PC real.
+
+## v14.1 (2026-12-27): sin misiones
+**Regla de versiones (pedida por el dueño):** cambios pequeños suben el decimal (14.1, 14.2…); una actualización grande salta al siguiente entero (15).
+**Hecho:** eliminadas las misiones del todo (lista, panel, avisos "Misión cumplida" que seguían saliendo desde v13, estilos). `misiones.js` se queda solo con el progreso de Historia y mejoras (conserva el nombre). Etiqueta v14.1.
+**Pruebas:** physics y historia OK.
+
+## v14.2 (2026-12-27): Skyline R34 nuevo y Mazda RX-7
+**Pedido:** añadir los dos GLB enviados; el Skyline como aspecto del carro por defecto (mismas funciones).
+**Hecho:** `tools/modelo.py` -> `src/r34-data.js` (75k→47k triángulos) y `src/rx7-data.js`; el R34 conserva pintura, llantas, neón, humo y luz de freno, pero sin alerones de tienda (el modelo trae el suyo). RX-7 nuevo en el garaje. Licencias CC BY 4.0 en créditos y `CREDITOS.md`. El modelo procedural antiguo queda oculto (código sin borrar).
+**Pruebas:** physics e historia OK; garaje y carrera revisados en capturas. Sin celular real. El juego pasó de ~2.1 MB a ~3.6 MB.
+
+## v14.3 (2026-12-28): parpadeo negro al correr
+**Causa probable:** la resolución dinámica redimensionaba el canvas después de dibujar y el cuadro quedaba vacío.
+**Hecho:** se vuelve a dibujar justo después de cambiar resolución o calidad (`main.js`, `docs/index.html` parcheado a mano; regenerar con `node build.mjs`).
+**Pendiente:** confirmar en el celular del dueño.
+
+## v14.4 (2026-12-28): motor con el audio del dueño
+**Hecho:** `cubadrift_sonido_v2.wav` recortado en ralentí, motor y petardeo (22 kHz), incrustado y parcheado SOLO en `docs/index.html`.
+**Pendiente:** pasar el cambio a `src/audio.js` (no venía en el zip); `node build.mjs` lo borraría. Escuchar en celular.
+
+## v14.5 (2026-12-28): ruedas, llantas y diseño del RX-7
+**Hecho:** ruedas delanteras enderezadas (`tools/ruedas.py`, ya aplicado: no repetir); "Llantas" pinta solo el aro y sirve en R34, RX-7 y Alfa; diseño drift en el RX-7 (`main.js`, `docs/index.html` parcheado a mano).
+**Nota:** regenerar los datos con `tools/modelo.py` exige volver a correr `tools/ruedas.py`. Sigue pendiente pasar el audio v14.4 a `src/audio.js`.
+
+## v14.6 (2026-12-28): flechas, arena y vueltas
+**Hecho:** flechas de giro más separadas y más al centro; la arena (más de 9 m del centro) frena un poco; salirse de la pista ya no invalida la vuelta.
+**Pendiente:** el frenado de arena está SOLO en `docs/index.html` (`src/physics.js` no venía en el zip), igual que el audio v14.4.
+
+## v14.7 (2026-12-28): ruedas delanteras del RX-7
+**Hecho:** `tools/ruedas_delanteras.py` (ya aplicado: no repetir; va después de `tools/ruedas.py` si se regeneran los datos).
+
+## v14.8 (2026-12-28): puntos de drift
+**Hecho:** solo puntúan tramos de drift de 2 s o más (10 pts, +5 por segundo extra); saltos no puntúan; al terminar la carrera el total va al top (`r34.derrape2:`). Modo libre no guarda. `docs/index.html` parcheado a mano.
+**Pendiente:** borrar en Supabase las marcas de derrape antiguas (eran mucho más altas).
+
+## v14.9 (2026-12-28): taller e interior
+**Hecho:** `src/taller.js` (menú Taller dentro del Garaje, solo visual, guarda en `r34.taller:<carro>`), interior y jaula; inyectado a mano en `docs/index.html`.
+**Pendiente:** en el Alfa el interior casi no se ve (vidrios siguen oscuros).
+
+## v15.0 (2026-12-28)
+**Hecho:** quitados los alerones del Taller; Taller pasa al menú principal en lugar de "Personalizar" (botón `ir-tienda` oculto, código sin borrar).
+
+## v15.1 (2026-12-28)
+**Hecho:** interior redondeado, piloto (de pie en el menú, sentado en pista), fondo del menú giratorio con el dedo (`src/taller.js`; `docs/index.html` a mano).
+**Pendiente:** el interior del Alfa casi no se ve. `src/main.js` usa RoundedBoxGeometry de three/addons (build no probado).
+
+## v15.2 (2026-12-28)
+**Hecho:** piloto propio de CubaDrift con casco integral (rojo, mono azul), de brazos cruzados en el menú (`src/taller.js`).
+
+## v15.3 (2026-12-28)
+**Hecho:** drift puntúa por tramo desde 0,8 s, de 5 a 40 pts (más ángulo, sube antes).
+
+## v16: Taller rediseñado y editor de pintura
+- Quitado el personaje parado junto al carro (el piloto sentado dentro se mantiene).
+- Taller nuevo: pestañas con iconos, 31 colores y color libre.
+- Editor "Pintar mi carro" en `src/taller.js`: 5 vistas, capa encima de la pintura; se guarda en `r34.diseno:<carro>:<vista>` (solo en el dispositivo).
+- `docs/index.html` se editó directamente (no se ejecutó `build.mjs`); `makeTaller` recibe ahora `Tex` y `srgb`.
+- Probado en Chrome sin GPU; sin probar en celular real. No se ejecutaron las pruebas de `test/`.
+
+## v17: Garaje tipo vitrina (referencia: video de FR Legends enviado por el dueño)
+- Carro grande en una sala de taller 3D, flechas, ficha, Elegir / Jugar / Atrás; sin precios ni dinero. Sala también en el Taller. Código en `src/taller.js`.
+- `src/main.js`: la cámara del menú acepta `__cam.d` y `__cam.fov`. `docs/index.html` se editó directamente.
+- `src/main.js` no tiene el desplazamiento lateral de la cámara que sí tiene `docs/index.html`: revisar antes de reconstruir.
+- Probado en Chrome sin GPU; sin celular real. No se ejecutaron las pruebas de `test/`.
+
+## v18: calidad baja y media sin pixelado
+- Resolución = min(devicePixelRatio, res) * dyn: baja 1.25, media 1.6, alta 1.8, ultra 2.2; dyn baja como mucho a 0.8.
+- Antialias en media: el postproceso "lite" usa samples 2 (antes 0). `src/gfx/post.js` no está en este zip: aplicar ahí el mismo cambio (`samples:E?0:4` -> `samples:E?2:4`) antes de reconstruir.
+- Medido en Chrome sin GPU (dpr 3): baja 506x234 -> 1055x487; media 675x312 -> 1350x624. FPS en celular real sin medir.
+
+## Aviso antes de reconstruir (2026-12-28)
+- La web publicada es `docs/index.html` (v18), editado directamente.
+- **No ejecutar `node build.mjs` para sobrescribir `docs/`**: el código de `src/` del repositorio está incompleto respecto a la v18 (falta, al menos, el complemento `three/addons` RoundedBoxGeometry) y la compilación falla. Primero hay que subir las fuentes completas.
+- Pruebas: una prueba manual automatizada en Chrome sin GPU (libre, contrarreloj, historia, garaje, taller, tops) terminó sin errores de página. Las de `test/` están desactualizadas (varias también fallan con la v15.3) y no se completaron.
+
+## Sincronización con GitHub (2026-12-28, sesión de chat)
+
+**Contexto:** el repositorio en GitHub estaba estancado en v10.3 (último commit real). Todo el trabajo de v10.1("parcheado a mano") hasta v18 se había hecho en sesiones de entorno en la nube sin acceso a GitHub, y solo existía como: (a) el archivo `docs/index.html` parcheado a mano, (b) este `PROGRESO.md`, y (c) algunos archivos sueltos de `src/`. Se recibieron esos tres por archivo adjunto y se subieron aquí.
+
+**Lo que se subió:**
+- `docs/index.html`: reemplazado por la v18 recibida (la misma que corre en la web). Verificado: ambos bloques `<script>` pasan `node --check` sin errores de sintaxis; cargado en un Chrome headless no da errores de JS propios del juego (solo falta de GPU en el entorno de prueba, y bloqueos de red a Supabase esperados).
+- `src/index.html`, `src/main.js`, `src/gfx/post.js`: actualizados a la versión recibida.
+- `src/r34-data.js`, `src/rx7-data.js`, `src/taller.js`: archivos nuevos (no existían en el repo).
+- `test/modos.mjs`: actualizado (espera `v18`).
+- `CREDITOS.md`: añadidos créditos del Skyline R34 (Ilya) y Mazda RX-7 (SheldonJ99), CC BY 4.0 — faltan las URL exactas de Sketchfab, pendiente de completar.
+- `CNAME`/`vendor/`/`build.mjs`: el repo ya los tenía (una entrega anterior del zip sugería que faltaban, pero fue un error: solo faltaban en el zip parcial que se revisó, no en este repositorio).
+
+**Importante — `src/` sigue DESINCRONIZADO de `docs/index.html` en varios módulos:** desde v10.1 en adelante, muchos cambios se aplicaron solo al `docs/index.html` compilado/minificado a mano, nunca a su `src/` correspondiente. Confirmado con diff: `src/world.js`, `src/track.js`, `src/car.js`, `src/carros.js`, `src/physics.js` (falta el frenado de arena v14.6), `src/audio.js` (falta el motor v14.4 con el audio del dueño), `src/tienda.js`, `src/misiones.js`, `src/bots.js` **no tienen los cambios de v11–v18** que sí están en `docs/index.html`. Es decir: **`node build.mjs` ahora mismo generaría un juego anterior a v11 (con música nocturna sin aplicar, tienda/misiones viejas, sin taller real, etc.), sobrescribiendo `docs/index.html` con algo peor.** No se ejecutó `build.mjs`.
+
+**Pruebas ejecutadas:** `node test/modos.mjs` contra el nuevo `docs/index.html` (copiado a `dist/` solo para la prueba, no se commiteó `dist/`). Resultado: la mayoría pasa. Fallan `tiempos vacío`, `tiempos persisten` (bug conocido desde v7: Chrome sin ventana pierde `localStorage` al recargar con `file://`, y esta prueba usa `file://`) y `vuelta no válida no se guarda` (la prueba asume que salirse de la pista invalida la vuelta, pero v14.6 cambió esa regla a propósito: ya no invalida). Ningún fallo nuevo. No se ejecutaron el resto de pruebas de `test/` (`controles`, `physics`, `historia`, `tienda`, `online`, `browser`, `estres`, `sync`) porque dependen de módulos de `src/` que no están actualizados a v18 y darían falsos negativos.
+
+**Pendiente / siguiente tarea real:** reconstruir `src/world.js`, `track.js`, `car.js`, `carros.js`, `physics.js`, `audio.js`, `tienda.js`, `misiones.js` a partir de lo que realmente corre en `docs/index.html` (o pedir al dueño las fuentes sin minificar si las conserva en algún stash), para que `node build.mjs` vuelva a ser confiable. Hasta entonces, cualquier cambio debe seguir aplicándose a mano sobre `docs/index.html` y documentarse aquí.
