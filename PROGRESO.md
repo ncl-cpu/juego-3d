@@ -415,3 +415,26 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - Confirmar con el dueño que ahora sí sube el tiempo en las 3 pistas nuevas.
 
 **Siguiente tarea exacta:** que el dueño pruebe subir un tiempo en Puerto de Montaña, Valle en Flor y Puerto Neón y confirme que ya no sale "Tiempo no válido".
+
+## v18.2 (2026-12-29, sesión de chat): sistema de amigos (código + perfil)
+
+**Pedido:** que cada jugador tenga un id/código al crear su cuenta, y un apartado "Amigos" en el perfil donde ver tu código y agregar a otros por su código para ver su perfil.
+
+**Hecho en Supabase** (migración `sistema_de_amigos`, aplicada directamente en el proyecto `dhgudtfgunmmaqzcljyc`; no hay archivo `.sql` nuevo en `supabase/` porque ese directorio ya está desactualizado, igual que `esquema.sql`):
+- `jugadores.codigo_amigo`: código de 6 caracteres (hex mayúsculas), único, asignado automáticamente a cada jugador nuevo con un trigger (`_asignar_codigo_amigo`); se generó también para las cuentas que ya existían.
+- Tabla `amigos` (jugador_id, amigo_id): quién agregó a quién. No hace falta que sea mutuo para ver el perfil del otro (como "seguir").
+- Funciones: `agregar_amigo(token, codigo)`, `quitar_amigo(token, codigo)`, `listar_amigos(token)` (devuelve nombre, código, puntos de derrape y mejor vuelta de 1 vuelta de cada amigo). `mi_perfil` ahora también devuelve `codigo_amigo`.
+
+**Hecho en el cliente — SOLO en `docs/index.html`** (parcheado a mano, como el resto desde v11; **no se corrió `build.mjs`**, por la misma razón de siempre: `src/` sigue desactualizado y lo sobrescribiría con una versión vieja):
+- Panel "Cuenta": nueva sección "Amigos" (oculta si no has entrado) con tu código, botón para copiarlo, campo para escribir el código de otro jugador + botón "Agregar", y la lista de amigos agregados (nombre, puntos de derrape, mejor vuelta, botón "Quitar").
+- `online` (`ee` en el bundle minificado): nuevos métodos `perfil()`, `agregarAmigo()`, `quitarAmigo()`, `listaAmigos()` (llaman a `mi_perfil`/`agregar_amigo`/`quitar_amigo`/`listar_amigos`).
+- `so()` (abre el panel Cuenta) ahora también muestra/oculta la sección Amigos y la recarga cada vez que se abre, si hay sesión.
+
+**Probado:** backend probado en Supabase con dos jugadores desechables (creados y borrados en la misma sesión): código único generado, `agregar_amigo` encuentra al otro jugador por código, rechaza código inválido y agregarse a sí mismo, `listar_amigos` devuelve sus estadísticas. El bundle completo de `docs/index.html` (líneas 205–4848, el script principal) pasa `node --check` sin errores de sintaxis después del parche. **No se probó en un navegador real ni en el celular del dueño** (sin entorno gráfico en esta sesión).
+
+**Pendiente:**
+- Confirmar en el celular/navegador real que el panel de Amigos funciona (entrar, ver el código, agregar a otra cuenta por código, ver sus stats, quitarla).
+- `src/online.js`, `src/main.js` y `src/index.html` del repo no tienen este cambio (mismo problema de fondo que ya está documentado arriba: `src/` sigue sin sincronizarse con `docs/index.html`).
+- El código de amigo solo muestra puntos de derrape totales y mejor vuelta de 1 vuelta; si se quiere más detalle (mejor tiempo por pista, por ejemplo) habría que ampliar `listar_amigos`.
+
+**Siguiente tarea exacta:** que el dueño pruebe el apartado Amigos en su celular con dos cuentas distintas y confirme que agregar por código y ver las estadísticas funciona.
