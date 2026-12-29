@@ -348,7 +348,7 @@ async function subir(modo,total){
   if(!online.user){el.textContent='Crea una cuenta (Configuraciones → Cuenta) para entrar en el top mundial';return;}
   el.textContent='Subiendo al top online…';
   try{const r=await online.submit(trackId,modo,total);el.textContent=`Puesto ${r.puesto} del mundo en ${T.track.nombre}`;}
-  catch(e){el.textContent=e.message+'. Este tiempo no se subió';}
+  catch(e){el.textContent=e.message+` [${trackId}/${modo}/${Math.round(total*1000)}ms]. Este tiempo no se subió`;}
 }
 
 // ---- entrada ----
