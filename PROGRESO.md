@@ -395,3 +395,23 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 **Pruebas ejecutadas:** `node test/modos.mjs` contra el nuevo `docs/index.html` (copiado a `dist/` solo para la prueba, no se commiteó `dist/`). Resultado: la mayoría pasa. Fallan `tiempos vacío`, `tiempos persisten` (bug conocido desde v7: Chrome sin ventana pierde `localStorage` al recargar con `file://`, y esta prueba usa `file://`) y `vuelta no válida no se guarda` (la prueba asume que salirse de la pista invalida la vuelta, pero v14.6 cambió esa regla a propósito: ya no invalida). Ningún fallo nuevo. No se ejecutaron el resto de pruebas de `test/` (`controles`, `physics`, `historia`, `tienda`, `online`, `browser`, `estres`, `sync`) porque dependen de módulos de `src/` que no están actualizados a v18 y darían falsos negativos.
 
 **Pendiente / siguiente tarea real:** reconstruir `src/world.js`, `track.js`, `car.js`, `carros.js`, `physics.js`, `audio.js`, `tienda.js`, `misiones.js` a partir de lo que realmente corre en `docs/index.html` (o pedir al dueño las fuentes sin minificar si las conserva en algún stash), para que `node build.mjs` vuelva a ser confiable. Hasta entonces, cualquier cambio debe seguir aplicándose a mano sobre `docs/index.html` y documentarse aquí.
+
+## v18.1 (2026-12-28, sesión de chat): tiempos online rechazados en todas las pistas menos Ciudad
+
+**Reportado:** el dueño subía un tiempo en "Puerto de Montaña"/"Valle en Flor"/"Puerto Neón" y siempre salía "Tiempo no válido. Este tiempo no se subió"; solo Ciudad guardaba.
+
+**Causa real:** confirmado con `docs/index.html` (la web publicada, ver aviso de sincronización arriba) que los ids de pista reales son `ciudad`, `montana`, `flores`, `puerto` (no `bosque`/`lago`/`nieve`, que son los nombres viejos que siguen en `src/track.js`, desactualizado). La migración de Supabase para los ids nuevos de la v13 nunca se aplicó (quedó anotada como pendiente en el v13 de más arriba y se perdió). El check constraint de `tiempos` y `derrape`, y el `case` de `guardar_tiempo`, solo reconocían los ids viejos: para cualquier pista que no fuera `ciudad`, `v_min` salía `null` y la función devolvía siempre `'Tiempo no válido'` (lo mismo le iba a pasar pronto a `guardar_derrape`/puntos de drift, mismo bug).
+
+**Hecho:** migración `acepta_pistas_v13` aplicada directamente en Supabase (proyecto `dhgudtfgunmmaqzcljyc`, no por archivo en `supabase/` — ese directorio solo tiene `esquema.sql`, que está desactualizado igual que el resto de `src/`):
+- `tiempos_pista_check` y `derrape_pista_check` ahora aceptan también `montana`, `flores`, `puerto` (se conservan `bosque`/`lago`/`nieve` para no romper los tiempos ya guardados con esos ids).
+- `guardar_tiempo`: `v_min` cubre los ids nuevos con los mismos mínimos que sus equivalentes viejos (montana=16000, flores=17000, puerto=14000 ms; ciudad sigue en 20000).
+- `guardar_derrape`: la lista de pistas válidas también incluye los ids nuevos.
+
+**Probado:** llamadas reales a `guardar_tiempo`/`guardar_derrape` contra la base con un jugador de prueba (creado y borrado en la misma sesión) para `montana`, `flores`, `puerto` con tiempos/puntos realistas: las tres aceptan y devuelven puesto correctamente. Se revisaron los logs de Supabase (edge_logs) de las últimas horas: las llamadas reales del dueño daban HTTP 200 (el error viene en el cuerpo de la respuesta, no se ve en el log de acceso) — coherente con la causa encontrada.
+
+**Pendiente:**
+- `supabase/esquema.sql` en el repo no se actualizó (documentar aquí es la única fuente de verdad por ahora, igual que `docs/index.html`); si algún día se reconstruye el esquema desde cero habría que incluir `montana`/`flores`/`puerto` directamente en vez de solo los viejos.
+- Sigue sin resolver el problema de fondo anotado arriba: `src/` (incluido `src/track.js`, `src/online.js`) sigue sin sincronizar con `docs/index.html`. De paso se dejó en `src/main.js` un diagnóstico (el mensaje de error de `subir()` ahora incluiría pista/modo/ms) que **no está activo en la web real** porque no se corrió `build.mjs` (con razón: hubiera sobrescrito `docs/` con una versión vieja); solo sirve si algún día se reconstruye `src/` correctamente.
+- Confirmar con el dueño que ahora sí sube el tiempo en las 3 pistas nuevas.
+
+**Siguiente tarea exacta:** que el dueño pruebe subir un tiempo en Puerto de Montaña, Valle en Flor y Puerto Neón y confirme que ya no sale "Tiempo no válido".
