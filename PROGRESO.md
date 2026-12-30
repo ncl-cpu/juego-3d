@@ -532,3 +532,21 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - `supabase/esquema.sql` sigue sin reflejar la migración (mismo problema de fondo que ya está documentado).
 
 **Siguiente tarea exacta:** que el dueño pruebe las 5 pistas nuevas en su celular (verlas en el selector, correr una vuelta en cada una, subir tiempo y puntos de derrape) y confirme que todo funciona.
+
+## v21.1 (2026-12-30, sesión de chat): menú de selección de pistas más estético
+
+**Pedido:** el dueño pidió hacer más estético el menú de escoger pista (ahora con 9 pistas tras v21, se veía apretado/feo en una rejilla de 4 columnas con nombres largos como "Texas Drift Academy" o "Suzuka Twin Circuit" sin truncar bien).
+
+**Hecho — solo en `docs/index.html`:**
+- `.pistas`: de rejilla fija de 4 columnas a 3 columnas, con ancho máximo (`min(400px,94vw)`) y `max-height:38vh` + scroll propio (con scrollbar fina estilizada) en vez de depender solo del scroll del panel completo.
+- Cada botón de pista ahora envuelve el mini-mapa (canvas) en un círculo (`div.cv`) con degradado sutil, y el nombre en un `span.pn` con `-webkit-line-clamp:2` (hasta 2 líneas, con elipsis) para que nombres largos no rompan el diseño.
+- Añadido `:hover`/`:active` (se levanta un poco al pasar el cursor/al tocar) y el estado seleccionado (`.sel`) ahora también tiñe el círculo del mapa y el texto para más contraste.
+- `#pista-desc` centrado y con `min-height` para que no "salte" el layout al cambiar de pista.
+- Ajustado `Do()`: como el `firstChild` del botón pasó a ser el `div.cv` (antes era el `canvas` directo), se corrigió la llamada que dibuja el mini-mapa (`nO(C.firstChild.firstChild,...)`).
+- El listado de pistas en Tops (`#top-pistas`, botones de texto simple) no se tocó, sigue igual.
+
+**Probado:** `node --check` sobre el bloque `<script>` principal sin errores. Revisado a mano que la estructura del botón (`div.cv>canvas` + `span.pn`) coincide con los selectores CSS nuevos y con la referencia corregida en `Do()`. **No se probó en navegador/celular real** (sin entorno gráfico en esta sesión): no se vio el resultado visual.
+
+**Nota sobre el aviso de "bug" del dueño:** junto con el pedido de estética se recibió una captura del juego corriendo (auto saltando/derrapando con efecto de humo) sin describir qué falla exactamente; no se identificó ningún bug concreto a partir de esa imagen ni del resto del mensaje, así que no se tocó nada de física/efectos en esta tarea. Pendiente de que el dueño describa el bug con más detalle si sigue viéndolo.
+
+**Siguiente tarea exacta:** que el dueño confirme en su celular que el nuevo selector de pistas se ve bien (9 tarjetas en 3 columnas, nombres largos no se cortan mal, scroll suave si no caben todas) y que aclare qué bug vio en la captura que envió, si todavía ocurre.
