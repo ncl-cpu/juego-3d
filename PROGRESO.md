@@ -496,3 +496,18 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 **Pendiente:** confirmar en el celular que el top de puntos de derrape ya muestra la tabla sumada de todas las pistas y que la cuenta "ceo" sigue sin aparecer ahí.
 
 **Siguiente tarea exacta:** que el dueño abra Tops → Puntos de derrape en su celular y confirme que ya no sale el error y que se ve una tabla con nombres y puntos.
+
+## v20.1.2 (2026-12-30, sesión de chat): CREDITOS.md actualizado al roster real
+
+**Pedido:** el dueño notó que el Fiat no estaba en `CREDITOS.md` y pidió actualizarlo según lo que de verdad hay en `docs/index.html`.
+
+**Comprobado:** la lista `ki` (carros seleccionables del Garaje) en v20.1 solo tiene 6: `r34`, `alfa`, `e30`, `subaru`, `voltex`, `camaro`. El Supra ya se había quitado en v10.2 (ver arriba). El Mazda RX-7 (`rx7`) y el Fiat 126 (`fiat`) siguen con datos de malla y nombres en el bundle (`NOMBRES`, `MOTORES`, etc.) pero **no están en `ki`**, es decir ya no se pueden elegir jugando; solo quedan por compatibilidad (ej. migración de `localStorage` vieja que usaba esos ids).
+
+**Hecho en `CREDITOS.md`:**
+- Nueva sección "Garaje actual" que deja claro cuáles son los 6 carros jugables hoy.
+- Marcado el Supra como "retirado en v10.2" y el RX-7 como "ya no está en el Garaje" (se mantiene el historial de licencias de ambos, como pide `CLAUDE.md`).
+- Nueva sección para BMW M3 E30, Fiat 126, Subaru 22B STi, 350Z y Camaro: no se encontró ningún `tools/*.py` ni nota en `PROGRESO.md` de dónde salieron estos 5 modelos (llegaron ya incrustados en sesiones anteriores sin dejar rastro); se le preguntó al dueño y confirmó que no recuerda la fuente. Quedan marcados como **pendientes de confirmar origen y licencia**.
+
+**Pendiente:** si en algún momento el dueño recuerda o encuentra de dónde salieron esos 5 modelos (Sketchfab u otro sitio), completar `CREDITOS.md` con autor, licencia y URL exactos, igual que está hecho para el R34/Alfa/RX-7/Supra.
+
+**Siguiente tarea exacta:** ninguna pendiente de esta tarea; si el dueño encuentra las fuentes de los modelos, avisar para completarlas.
