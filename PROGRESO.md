@@ -467,3 +467,18 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 **Hecho:** borrado `build.mjs`. Actualizado `CLAUDE.md` (la sección "Excepciones y datos del proyecto" ya no pide generar con `node build.mjs`; ahora dice que `docs/index.html` se edita a mano y qué comprobar antes de subir).
 
 **Pendiente:** `src/` queda como referencia histórica del código "legible", pero sin una forma automática de convertirlo en la web; si en el futuro se quiere retomar esa sincronización habría que escribir un build nuevo (o arreglar el que había) que sí parta de un `src/` puesto al día.
+
+## v19.2 → v20.1 (2026-12-30, sesión de chat): archivo nuevo recibido por adjunto
+
+**Recibido:** el dueño adjuntó un `index.html` ya editado (v20.1) y pidió "actualiza" sin más detalle.
+
+**Hecho:** se validó que el bloque `<script>` principal pasa `node --check` sin errores, se comparó con el `docs/index.html` anterior (v19.2) y se reemplazó directamente (71 líneas añadidas, 31 quitadas). Cambios identificados en el diff:
+- Garaje: 3 carros nuevos (Subaru 22B STi, Voltex 350Z, Camaro), los dos últimos con candado "🔒 Próximamente" (`CANDADO`).
+- Sonido de motor/golpes definido para los 3 carros nuevos (`porVuelta`, `golpes`, `res`, `turbo`, etc.).
+- Ajustes de interior/jaula y posición de ruedas (`w.piv.position.x`) específicos por carro nuevo.
+- Pequeños retoques de shader (suciedad/brillo del carro, `uAnime`, bordes de pista) y de UI (icono de mano en controles táctiles, botón "estilo" en vez de "sonido" en Gráficos, mensajes).
+- `id()` ahora también mira `globalThis.__ver`.
+
+**No verificado:** no se corrió ningún navegador real ni celular (sin entorno gráfico en esta sesión); se confía en que el archivo llegó ya probado por el dueño o por otra sesión. No se tocó `src/` (sigue desincronizado, mismo problema de siempre).
+
+**Siguiente tarea exacta:** que el dueño confirme en su celular que los 3 carros nuevos se ven bien en el Garaje/Taller y que nada se rompió respecto a v19.2.
