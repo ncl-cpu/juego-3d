@@ -482,3 +482,17 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 **No verificado:** no se corrió ningún navegador real ni celular (sin entorno gráfico en esta sesión); se confía en que el archivo llegó ya probado por el dueño o por otra sesión. No se tocó `src/` (sigue desincronizado, mismo problema de siempre).
 
 **Siguiente tarea exacta:** que el dueño confirme en su celular que los 3 carros nuevos se ven bien en el Garaje/Taller y que nada se rompió respecto a v19.2.
+
+## v20.1.1 (2026-12-30, sesión de chat): top de puntos de derrape no mostraba nada
+
+**Reportado:** en Tops → "Puntos de derrape" salía "El servidor no está enviando los puntos de derrape" en todas las pistas; el dueño aclaró que los puntos de derrape deben sumarse de todos los mapas (eso ya lo hacía el cliente, agregando con `Promise.all(VC.map(...))`).
+
+**Causa real:** la función de Supabase `top_derrape(p_pista)` devuelve `TABLE(nombre text, p integer)` (confirmado con `pg_get_functiondef` y datos reales, ej. `{"nombre":"Hamlet","p":158}`). El cliente (`docs/index.html`) sumaba `Number(e.puntos??e.total??e.pts??e.points??e.mejor??e.score)` — nunca miraba `e.p` — así que `v` siempre era `NaN`, `n` se quedaba en 0 y saltaba el mensaje de error aunque sí había filas.
+
+**Hecho:** añadido `e.p` al principio de la cadena de fallback. Aprovechando el cambio, se restauró el filtro de la cuenta "ceo" (ver v18.3) tanto en el top de derrape como en el de tiempos (`top()`/`LD(B.map...)`): se había perdido por completo en el archivo v20.1 recibido por adjunto (no estaba en ninguna parte de `docs/index.html`).
+
+**Probado:** `node --check` sobre el bloque `<script>` principal sin errores. Consulta real `select * from top_derrape('ciudad')` contra Supabase (proyecto `dhgudtfgunmmaqzcljyc`) devuelve filas con `p` tal como se esperaba. No se probó en navegador/celular real (sin entorno gráfico en esta sesión).
+
+**Pendiente:** confirmar en el celular que el top de puntos de derrape ya muestra la tabla sumada de todas las pistas y que la cuenta "ceo" sigue sin aparecer ahí.
+
+**Siguiente tarea exacta:** que el dueño abra Tops → Puntos de derrape en su celular y confirme que ya no sale el error y que se ve una tabla con nombres y puntos.
