@@ -511,3 +511,24 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 **Pendiente:** si en algún momento el dueño recuerda o encuentra de dónde salieron esos 5 modelos (Sketchfab u otro sitio), completar `CREDITOS.md` con autor, licencia y URL exactos, igual que está hecho para el R34/Alfa/RX-7/Supra.
 
 **Siguiente tarea exacta:** ninguna pendiente de esta tarea; si el dueño encuentra las fuentes de los modelos, avisar para completarlas.
+
+## v21 (2026-12-30, sesión de chat): 5 pistas nuevas inspiradas en circuitos reales
+
+**Pedido:** el dueño buscó por nombre y pidió agregar 5 pistas inspiradas en circuitos reales: Urban Driftplex (Itasca, Texas), Texas Drift Academy, Suzuka Twin Circuit (Japón), Nikko Circuit (Tochigi, Japón) y Monza (Italia).
+
+**Aclaración importante:** el juego no importa planos/geometría real de ningún circuito; cada pista es un óvalo cerrado generado con la función `pi(radio, escalaX, escalaY, ondulaciones, nº de puntos)` (ver `montana`/`flores`/`puerto`, ya existentes) o, como `ciudad`, una lista fija de puntos. Las 5 pistas nuevas se hicieron con ese mismo generador, con parámetros pensados para evocar el estilo de cada circuito real (drift técnico y curvas cerradas para Urban Driftplex/Texas Drift Academy/Nikko, trazado rápido y en curvas enlazadas para Suzuka, rectas largas con chicanes para Monza), no una reproducción de su trazado real.
+
+**Hecho — en `docs/index.html` (web publicada) y en Supabase (proyecto `dhgudtfgunmmaqzcljyc`):**
+- Añadidas al array `VC` (pistas jugables): `urban` (Urban Driftplex), `texas` (Texas Drift Academy), `suzuka` (Suzuka Twin Circuit), `nikko` (Nikko Circuit), `monza` (Monza). Sin rampa ni mucho charco, salvo algún charco puntual.
+- Añadidas al objeto `PISTAS` (usado por el menú de Tops/tiempos) con sus nombres.
+- Migración `acepta_pistas_v21_5_nuevas` en Supabase: `tiempos_pista_check` y `derrape_pista_check` ahora aceptan también `urban`,`texas`,`suzuka`,`nikko`,`monza`; `guardar_tiempo` tiene un `v_min` por pista para las 5 nuevas (urban 13000, texas 14000, suzuka 19000, nikko 15000, monza 21000 ms para 1 vuelta); `guardar_derrape` acepta las 5 también. Mismo patrón que la migración de v13/v18.1.
+- **No se tocó `src/track.js`**: sigue desincronizado de `docs/index.html` desde v10.1 (ver avisos anteriores); estas 5 pistas solo existen en `docs/index.html` y en Supabase, igual que el resto de cambios desde esa versión.
+
+**Probado:** `node --check` sobre el bloque `<script>` principal de `docs/index.html` sin errores. Confirmado por texto que las 5 pistas quedaron en `VC` y `PISTAS` con los parámetros esperados. **No se probó en navegador real ni celular** (sin entorno gráfico en esta sesión) — no se pudo ver el trazado dibujado ni correr en ninguna de las 5 pistas nuevas.
+
+**Pendiente:**
+- Confirmar en el celular que las 5 pistas nuevas aparecen en el selector de Libre/Contrarreloj y en Tops, que se puede correr en cada una sin bugs visuales (colisiones con los bordes, iluminación, charcos) y que subir un tiempo/derrape en cada una funciona.
+- Si el dueño quiere trazados que de verdad se parezcan a la forma real de esos circuitos (en vez de óvalos genéricos con ese estilo), habría que diseñar los puntos de cada pista a mano (como `uM` de Ciudad) en vez de usar `pi()`.
+- `supabase/esquema.sql` sigue sin reflejar la migración (mismo problema de fondo que ya está documentado).
+
+**Siguiente tarea exacta:** que el dueño pruebe las 5 pistas nuevas en su celular (verlas en el selector, correr una vuelta en cada una, subir tiempo y puntos de derrape) y confirme que todo funciona.
