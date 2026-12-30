@@ -184,7 +184,7 @@ const misiones=makeMisiones(()=>online.user);
 // el progreso también se guarda en la cuenta; al llegar uno más nuevo de otro dispositivo se refresca lo que se ve
 misiones.conectar({api:online.progreso,puede:()=>state==='menu'||state==='done',alCambiar(){refreshMenu();
   for(const [id,f] of [['tienda',pintaTienda],['garaje',pintaGaraje],['historia',pintaHistoria]])if(!$(id).hidden)f();}});
-// la cuenta es opcional; 'pendiente' guarda el modo si se entra desde una carrera
+// la cuenta es obligatoria para correr; 'pendiente' guarda el modo pedido para arrancarlo al iniciar sesión
 let pendiente=null;
 // tabla local: los 5 mejores de cada modo en cada pista (copia sin conexión)
 const tiempos=(suf=sufijo())=>{let v;try{v=JSON.parse(store.get('r34.tiempos'+suf));}catch{}
@@ -213,13 +213,13 @@ async function verTiempos(){
   $('top-estado').textContent='Cargando top online…';$('top-lista').innerHTML='';
   if(drift){
     try{const r=await online.topDerrape(topPista);if(n!==topPide)return;if(!Array.isArray(r))throw 0;
-      filas(r.map(e=>({nombre:e.nombre,p:e.puntos,yo:e.nombre===online.user})));$('top-estado').textContent='Jugadores de todo el mundo';
+      filas(r.filter(e=>(e.nombre||'').toLowerCase()!=='ceo').map(e=>({nombre:e.nombre,p:e.puntos,yo:e.nombre===online.user})));$('top-estado').textContent='Jugadores de todo el mundo';
     }catch{if(n!==topPide)return;filas(derrapes(topPista).map(e=>({nombre:new Date(e.d).toLocaleDateString('es',{day:'2-digit',month:'2-digit'}),p:e.p})));
       $('top-estado').textContent='Top online no disponible. Tus marcas en este dispositivo:';}
     return;
   }
   try{const r=await online.top(topPista,topModo);if(n!==topPide)return;
-    filas(r.map(e=>({nombre:e.nombre,t:e.ms/1000,yo:e.nombre===online.user})));
+    filas(r.filter(e=>(e.nombre||'').toLowerCase()!=='ceo').map(e=>({nombre:e.nombre,t:e.ms/1000,yo:e.nombre===online.user})));
     $('top-estado').textContent=online.user?'Jugadores de todo el mundo':'Entra en tu cuenta para aparecer aquí';
   }catch(e){if(n!==topPide)return;
     filas(tiempos(topPista==='ciudad'?'':':'+topPista)[topModo].map(e=>({nombre:new Date(e.d).toLocaleDateString('es',{day:'2-digit',month:'2-digit'}),t:e.t})));
@@ -296,6 +296,7 @@ const savePrev=()=>{prev.p.copy(car.p);prev.q.copy(car.q);};
 function placeCar(s){car.reset(s);savePrev();lastS=T.project(car.p.x,car.p.z).s;camSnap=true;}
 let camSnap=true;
 function start(m){
+  if(!online.user){pendiente=m;verCuenta();return;}
   mode=m;state='play';show(null);$('hud').hidden=false;$('tactil').hidden=!touch;
   audio.init();musica.stop();fx.clear();placeCar(T.LENGTH-10);
   time=0;lapStart=0;lap=1;nextCp=0;lapTimes=[];valid=true;score=0;combo=0;progress=0;playerTotalS=0;

@@ -438,3 +438,22 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - El código de amigo solo muestra puntos de derrape totales y mejor vuelta de 1 vuelta; si se quiere más detalle (mejor tiempo por pista, por ejemplo) habría que ampliar `listar_amigos`.
 
 **Siguiente tarea exacta:** que el dueño pruebe el apartado Amigos en su celular con dos cuentas distintas y confirme que agregar por código y ver las estadísticas funciona.
+
+## v18.3 (2026-12-29, sesión de chat): cuenta "ceo" fuera de los tops + cuenta obligatoria para correr
+
+**Pedido:** quitar al jugador "ceo" (la cuenta del dueño) de la tabla de tops para que no aparezca ahí, y que antes de correr sea obligatorio crear o iniciar sesión en una cuenta (se había quitado esa exigencia en v12).
+
+**Hecho — en `docs/index.html` (la web publicada) y en `src/main.js` (mismo cambio en los dos, a mano, por el mismo motivo documentado abajo: `node build.mjs` sigue sin poder generar `docs/` de forma fiable):**
+- Tops (tiempos y derrape): se filtra del listado cualquier fila cuyo `nombre` (en minúsculas) sea exactamente `ceo`, antes de pintarla. Es solo cosmético en el cliente: esa cuenta sigue en Supabase y sigue pudiendo subir tiempos/derrape, solo que no se muestra en la lista pública. Si el dueño cambia el nombre de esa cuenta, dejaría de filtrarse (avisar si pasa).
+- Cuenta obligatoria para correr: en el único punto donde arranca cualquier carrera (`ht(C)` en `docs/index.html`; `start(m)` en `src/main.js`, usado por libre, contrarreloj de 1 y 3 vueltas, e Historia), si no hay sesión (`ee.user`/`online.user`) se abre el panel Cuenta y se guarda el modo pedido en una variable ya existente (`nQ` en `docs/index.html`, `pendiente` en `src/main.js`) en vez de arrancar; al iniciar sesión o registrarse se arranca automáticamente ese modo (ese enganche ya existía en el código, de la época en que la cuenta era obligatoria, y seguía sin usarse desde v12). Si el jugador cierra el panel Cuenta sin entrar, vuelve al menú/selector sin forzar nada más.
+- El Garaje tipo vitrina y el Taller no se tocaron: no hacen falta cambios ahí porque ya pasan siempre por esta misma función para arrancar una carrera.
+
+**Pruebas:** `node --check` sobre el bloque `<script>` principal de `docs/index.html` (10.1 MB) sin errores. `node --check src/main.js` sin errores. Intenté `node build.mjs` (con `docs/index.html` respaldado antes) para poder correr `test/modos.mjs` contra un `dist/` fresco: **falla, ya documentado desde v15.1/v17** (`src/main.js` importa `three/addons/geometries/RoundedBoxGeometry.js`, que no está en `vendor/`), sin llegar a escribir nada — confirmé con `cmp` que `docs/index.html` quedó byte a byte igual que antes de intentarlo. Por eso **no se ejecutó ninguna prueba de `test/`** contra estos cambios (todas dependen de `dist/index.html`, que no se puede generar). Sin navegador real ni celular.
+
+**Pendiente / riesgos**
+- Arreglar el build (vendorizar `RoundedBoxGeometry.js` o usar el `rbox`/`roundedBoxGeometry` propio que ya existía antes de v15.1, ver v15.1) sigue siendo condición para poder volver a usar `test/` y `node build.mjs` con confianza.
+- **`src/` sigue desincronizado de `docs/index.html` en lo demás** (ver aviso de 2026-12-28): `world.js`, `track.js`, `car.js`, `carros.js`, `physics.js` (frenado de arena v14.6), `audio.js` (motor v14.4), `tienda.js`, `misiones.js`, `bots.js` no tienen los cambios v11–v18. Reconstruir esos módulos a mano desde el bundle minificado de 10 MB es un trabajo grande y sin forma de probarlo visualmente en esta sesión (sin GPU ni celular); no se intentó esta vez para no arriesgar romper algo que ya funciona en la web. Solo se sincronizaron, en ambos lados, los dos cambios que pidió el dueño ahora.
+- No se verificó contra Supabase real que la cuenta "ceo" en efecto deja de verse en los tops (no hay red a supabase.co en esta sesión); la lógica del filtro es directa y se puede repasar leyendo el código.
+- Si el dueño quiere que el filtro de "ceo" cubra también la lista de Amigos o algún otro listado, avisar: por ahora solo afecta los Tops públicos.
+
+**Siguiente tarea exacta:** que el dueño confirme en su celular que (1) ya no puede empezar a correr sin iniciar sesión o crear cuenta, y que al hacerlo arranca solo el modo que había elegido, y (2) que su cuenta "ceo" ya no sale en los Tops (tiempos ni derrape) aunque siga jugando con ella.
