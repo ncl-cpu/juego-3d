@@ -457,3 +457,13 @@ No probado: FPS con GPU real, celular real, mando físico, audio escuchado, arti
 - Si el dueño quiere que el filtro de "ceo" cubra también la lista de Amigos o algún otro listado, avisar: por ahora solo afecta los Tops públicos.
 
 **Siguiente tarea exacta:** que el dueño confirme en su celular que (1) ya no puede empezar a correr sin iniciar sesión o crear cuenta, y que al hacerlo arranca solo el modo que había elegido, y (2) que su cuenta "ceo" ya no sale en los Tops (tiempos ni derrape) aunque siga jugando con ella.
+
+## v18.4 (2026-12-29, sesión de chat): se quita build.mjs
+
+**Pedido:** el dueño preguntó si quitar `node build.mjs` rompía algo, y pidió quitarlo si no.
+
+**Comprobado antes de borrar:** nada lo ejecuta automáticamente. `.github/workflows/android.yml` (el único flujo de GitHub Actions del repo) genera el APK copiando `docs/index.html` directamente, sin tocar `build.mjs` ni `src/`. No hay `package.json` con scripts que lo llamen. Solo se mencionaba en `CLAUDE.md` (como instrucción) y en este `PROGRESO.md` (como historial). Como ya está roto desde hace varias versiones (falta `three/addons/geometries/RoundedBoxGeometry.js` en `vendor/`, ver v18.3) y la web real se edita siempre a mano sobre `docs/index.html`, borrarlo no cambia cómo funciona el juego ni la web publicada.
+
+**Hecho:** borrado `build.mjs`. Actualizado `CLAUDE.md` (la sección "Excepciones y datos del proyecto" ya no pide generar con `node build.mjs`; ahora dice que `docs/index.html` se edita a mano y qué comprobar antes de subir).
+
+**Pendiente:** `src/` queda como referencia histórica del código "legible", pero sin una forma automática de convertirlo en la web; si en el futuro se quiere retomar esa sincronización habría que escribir un build nuevo (o arreglar el que había) que sí parta de un `src/` puesto al día.

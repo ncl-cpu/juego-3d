@@ -127,5 +127,5 @@ Cada sesión debe aprovechar el trabajo de las anteriores, conservar las version
 - Pide permiso antes de borrar datos o tablas de Supabase, forzar un push o generar costos.
 - Nunca subas contraseñas ni claves secretas: el repositorio es público.
 - No borres docs/CNAME.
-- Genera con "node build.mjs" y ejecuta las pruebas de test/ antes de subir.
-- Lo que llegue a docs/ en main puede publicarse en la web: súbelo solo si las pruebas pasan.
+- `docs/index.html` es la web real y se edita a mano: desde v10.1, `src/` quedó atrás y "node build.mjs" ya no sirve para generarlo (se quitó el 2026-12-29; ver PROGRESO.md). Cualquier cambio en el juego va directo a `docs/index.html`.
+- Antes de subir, revisa a mano que el bloque `<script>` de `docs/index.html` pase `node --check` y, si se puede, pruébalo (capturas, `test/` lo que siga aplicando). Lo que llegue a docs/ en main puede publicarse en la web: súbelo solo si quedó bien comprobado.
